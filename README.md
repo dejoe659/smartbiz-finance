@@ -18,4 +18,5 @@ Never commit `.env.local`.
 - [x] Phase 1: project setup
 - [x] Phase 2: Neon + Prisma config
 - [x] Phase 3: schema and initial migration applied to Neon
-- [ ] Phases 4-15: auth, dashboard, payments, reconciliation, invoices, reports, audit, testing, deployment
+- [x] Phase 4: authentication (register, login, reset, RBAC helpers)
+- [ ] Phases 5-15: business settings, dashboard, payments, reconciliation, invoices, reports, audit, testing, deployment
