@@ -2,6 +2,8 @@ import { requireBusinessContext } from "@/server/session";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
 export const metadata = { title: "Dashboard | SmartBiz Finance" };
+// Signed-in pages depend on the request cookies, so they render per request.
+export const instant = false;
 
 export default async function DashboardPage() {
   const { user, business, role } = await requireBusinessContext();
