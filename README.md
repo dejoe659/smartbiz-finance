@@ -17,5 +17,5 @@ Never commit `.env.local`.
 ## Progress
 - [x] Phase 1: project setup
 - [x] Phase 2: Neon + Prisma config
-- [ ] Phase 3: schema written, migration pending (run `npm run db:migrate`)
+- [x] Phase 3: schema and initial migration applied to Neon
 - [ ] Phases 4-15: auth, dashboard, payments, reconciliation, invoices, reports, audit, testing, deployment
