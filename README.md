@@ -20,4 +20,5 @@ Never commit `.env.local`.
 - [x] Phase 3: schema and initial migration applied to Neon
 - [x] Phase 4: authentication (register, login, reset, RBAC helpers)
 - [x] Phase 5: app layout, business settings, team management
-- [ ] Phases 6-15: dashboard, payments, reconciliation, invoices, reports, audit, testing, deployment
+- [x] Phase 6: financial dashboard with live figures and charts, demo data loader
+- [ ] Phases 7-15: payments, payments, reconciliation, invoices, reports, audit, testing, deployment
