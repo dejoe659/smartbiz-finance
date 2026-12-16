@@ -7,10 +7,7 @@ import { requireActionContext } from "@/server/session";
 import { logAudit } from "@/server/audit";
 import { businessSchema, addMemberSchema, EMPLOYEE_ROLES, type BusinessInput, type AddMemberInput } from "@/validations/business";
 import type { ActionResult } from "@/server/actions/auth";
-
-function fail(e: unknown): ActionResult {
-  return { ok: false, error: e instanceof Error ? e.message : "Something went wrong" };
-}
+import { ActionError, toResult } from "@/server/action-utils";
 
 export async function updateBusinessAction(input: BusinessInput): Promise<ActionResult> {
   try {
@@ -26,7 +23,7 @@ export async function updateBusinessAction(input: BusinessInput): Promise<Action
     revalidatePath("/dashboard", "layout");
     return { ok: true };
   } catch (e) {
-    return fail(e);
+    return toResult(e);
   }
 }
 
@@ -65,15 +62,15 @@ export async function addMemberAction(input: AddMemberInput): Promise<ActionResu
     revalidatePath("/dashboard/team");
     return { ok: true };
   } catch (e) {
-    return fail(e);
+    return toResult(e);
   }
 }
 
 async function loadManageableMember(membershipId: string, businessId: string, actingUserId: string) {
   const m = await prisma.businessMembership.findFirst({ where: { id: membershipId, businessId } });
-  if (!m) throw new Error("Team member not found.");
-  if (m.role === "OWNER") throw new Error("The business owner cannot be changed.");
-  if (m.userId === actingUserId) throw new Error("You cannot change your own access.");
+  if (!m) throw new ActionError("Team member not found.");
+  if (m.role === "OWNER") throw new ActionError("The business owner cannot be changed.");
+  if (m.userId === actingUserId) throw new ActionError("You cannot change your own access.");
   return m;
 }
 
@@ -87,7 +84,7 @@ export async function setMemberRoleAction(membershipId: string, role: string): P
     revalidatePath("/dashboard/team");
     return { ok: true };
   } catch (e) {
-    return fail(e);
+    return toResult(e);
   }
 }
 
@@ -101,6 +98,6 @@ export async function setMemberActiveAction(membershipId: string, active: boolea
     revalidatePath("/dashboard/team");
     return { ok: true };
   } catch (e) {
-    return fail(e);
+    return toResult(e);
   }
 }

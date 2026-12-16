@@ -1,0 +1,19 @@
+import Link from "next/link";
+import { requireBusinessContext } from "@/server/session";
+import { getPaymentFormOptions } from "@/server/services/transactions";
+import { RecordPaymentForm } from "@/components/transactions/record-payment-form";
+
+export const metadata = { title: "Record payment | SmartBiz Finance" };
+
+export default async function NewTransactionPage() {
+  const { businessId } = await requireBusinessContext("transactions:record");
+  const options = await getPaymentFormOptions(businessId);
+  return (
+    <div className="mx-auto max-w-2xl">
+      <Link href="/dashboard/transactions" className="text-sm text-electric hover:underline">← Transactions</Link>
+      <h1 className="mt-2 text-2xl font-bold text-navy">Record a payment</h1>
+      <p className="mt-1 text-sm text-slate-600">Link it to an invoice to update the invoice balance automatically. Amounts cannot be edited afterwards; void and re-enter if you make a mistake.</p>
+      <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm"><RecordPaymentForm customers={options.customers} invoices={options.invoices} /></div>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { can, type AppRole, type Permission } from "@/lib/permissions";
+import { ActionError } from "@/server/action-utils";
 
 export async function getSession() {
   return auth.api.getSession({ headers: await headers() });
@@ -30,13 +31,13 @@ export async function requireBusinessContext(permission?: Permission) {
 /** For server actions: throws instead of redirecting when the user is not allowed. */
 export async function requireActionContext(permission: Permission) {
   const session = await getSession();
-  if (!session) throw new Error("Please sign in again.");
+  if (!session) throw new ActionError("Please sign in again.");
   const membership = await prisma.businessMembership.findFirst({
     where: { userId: session.user.id, isActive: true },
     orderBy: { createdAt: "asc" },
   });
-  if (!membership) throw new Error("No business found for this account.");
+  if (!membership) throw new ActionError("No business found for this account.");
   const role = membership.role as AppRole;
-  if (!can(role, permission)) throw new Error("You do not have permission to do that.");
+  if (!can(role, permission)) throw new ActionError("You do not have permission to do that.");
   return { user: session.user, role, businessId: membership.businessId };
 }

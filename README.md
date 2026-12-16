@@ -21,4 +21,5 @@ Never commit `.env.local`.
 - [x] Phase 4: authentication (register, login, reset, RBAC helpers)
 - [x] Phase 5: app layout, business settings, team management
 - [x] Phase 6: financial dashboard with live figures and charts, demo data loader
-- [ ] Phases 7-15: payments, payments, reconciliation, invoices, reports, audit, testing, deployment
+- [x] Phase 7: payments and transactions (search, filters, sorting, pagination, void with audit trail)
+- [ ] Phases 8-15: reconciliation engine, payments, reconciliation, invoices, reports, audit, testing, deployment

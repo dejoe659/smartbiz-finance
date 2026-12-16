@@ -2,11 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Landmark, LayoutDashboard, Users, Settings, Menu, X } from "lucide-react";
+import { Landmark, LayoutDashboard, Users, Settings, Menu, X, ArrowLeftRight } from "lucide-react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
-type Item = { href: string; label: string; icon: "dashboard" | "team" | "settings" };
-const icons = { dashboard: LayoutDashboard, team: Users, settings: Settings };
+type Item = { href: string; label: string; icon: "dashboard" | "team" | "settings" | "transactions" };
+const icons = { dashboard: LayoutDashboard, transactions: ArrowLeftRight, team: Users, settings: Settings };
 
 export function Sidebar({ items, businessName, userName, role }: { items: Item[]; businessName: string; userName: string; role: string }) {
   const [open, setOpen] = useState(false);
