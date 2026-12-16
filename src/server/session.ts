@@ -26,3 +26,17 @@ export async function requireBusinessContext(permission?: Permission) {
 
   return { user: session.user, business: membership.business, role, businessId: membership.businessId };
 }
+
+/** For server actions: throws instead of redirecting when the user is not allowed. */
+export async function requireActionContext(permission: Permission) {
+  const session = await getSession();
+  if (!session) throw new Error("Please sign in again.");
+  const membership = await prisma.businessMembership.findFirst({
+    where: { userId: session.user.id, isActive: true },
+    orderBy: { createdAt: "asc" },
+  });
+  if (!membership) throw new Error("No business found for this account.");
+  const role = membership.role as AppRole;
+  if (!can(role, permission)) throw new Error("You do not have permission to do that.");
+  return { user: session.user, role, businessId: membership.businessId };
+}

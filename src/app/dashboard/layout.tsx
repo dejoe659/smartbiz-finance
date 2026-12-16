@@ -1,6 +1,21 @@
+import { requireBusinessContext } from "@/server/session";
+import { can } from "@/lib/permissions";
+import { Sidebar } from "@/components/dashboard/sidebar";
+
 // Everything under /dashboard needs the signed-in user, so it renders per request.
 export const instant = false;
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  return children;
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const { user, business, role } = await requireBusinessContext();
+  const items = [
+    { href: "/dashboard", label: "Dashboard", icon: "dashboard" as const },
+    ...(can(role, "members:manage") ? [{ href: "/dashboard/team", label: "Team", icon: "team" as const }] : []),
+    ...(can(role, "business:manage") ? [{ href: "/dashboard/settings", label: "Settings", icon: "settings" as const }] : []),
+  ];
+  return (
+    <div className="min-h-screen bg-surface lg:flex">
+      <Sidebar items={items} businessName={business.name} userName={user.name} role={role} />
+      <main className="min-w-0 flex-1 px-4 py-8 lg:px-10">{children}</main>
+    </div>
+  );
 }

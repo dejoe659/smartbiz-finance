@@ -1,0 +1,51 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Landmark, LayoutDashboard, Users, Settings, Menu, X } from "lucide-react";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+
+type Item = { href: string; label: string; icon: "dashboard" | "team" | "settings" };
+const icons = { dashboard: LayoutDashboard, team: Users, settings: Settings };
+
+export function Sidebar({ items, businessName, userName, role }: { items: Item[]; businessName: string; userName: string; role: string }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  const nav = (
+    <nav className="flex-1 space-y-1 px-3">
+      {items.map((it) => {
+        const Icon = icons[it.icon];
+        const active = it.href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(it.href);
+        return (
+          <Link
+            key={it.href}
+            href={it.href}
+            onClick={() => setOpen(false)}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-electric text-white" : "text-blue-100 hover:bg-white/10"}`}
+          >
+            <Icon className="h-4 w-4" /> {it.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <>
+      <div className="flex items-center justify-between bg-navy px-4 py-3 text-white lg:hidden">
+        <span className="flex items-center gap-2 font-semibold"><Landmark className="h-5 w-5 text-electric" /> SmartBiz Finance</span>
+        <button onClick={() => setOpen(!open)} aria-label="Toggle menu">{open ? <X /> : <Menu />}</button>
+      </div>
+      <aside className={`${open ? "flex" : "hidden"} w-full flex-col gap-4 bg-navy py-5 text-white lg:flex lg:min-h-screen lg:w-64 lg:shrink-0`}>
+        <div className="hidden items-center gap-2 px-5 text-lg font-semibold lg:flex"><Landmark className="h-6 w-6 text-electric" /> SmartBiz Finance</div>
+        <div className="px-5">
+          <p className="truncate text-sm font-semibold">{businessName}</p>
+          <p className="truncate text-xs text-blue-200">{userName} · {role.toLowerCase()}</p>
+        </div>
+        {nav}
+        <div className="px-3"><SignOutButton /></div>
+      </aside>
+    </>
+  );
+}
