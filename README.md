@@ -26,4 +26,5 @@ Never commit `.env.local`.
 - [x] Phase 9: income and expenses (ledger-backed, categories, filters)
 - [x] Phase 10: customers and suppliers (search, history, safe delete)
 - [x] Phase 11: invoices (numbering, VAT, drafts, void, printable PDF view, record payment from invoice)
-- [ ] Phases 12-15: reports, audit and notifications, testing, final deployment
+- [x] Phase 12: reports (profit and loss, channels, reconciliation summary, receivables aging, CSV export, print)
+- [ ] Phases 13-15: audit and notifications, testing, final deployment

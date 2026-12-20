@@ -2,11 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Landmark, LayoutDashboard, Users, Settings, Menu, X, ArrowLeftRight, GitCompare, TrendingUp, Receipt, Contact, Truck, FileText } from "lucide-react";
+import { Landmark, LayoutDashboard, Users, Settings, Menu, X, ArrowLeftRight, GitCompare, TrendingUp, Receipt, Contact, Truck, FileText, BarChart3 } from "lucide-react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
-type Item = { href: string; label: string; icon: "dashboard" | "team" | "settings" | "transactions" | "reconciliation" | "income" | "expenses" | "customers" | "suppliers" | "invoices" };
-const icons = { dashboard: LayoutDashboard, transactions: ArrowLeftRight, reconciliation: GitCompare, income: TrendingUp, expenses: Receipt, customers: Contact, suppliers: Truck, invoices: FileText, team: Users, settings: Settings };
+type Item = { href: string; label: string; icon: "dashboard" | "team" | "settings" | "transactions" | "reconciliation" | "income" | "expenses" | "customers" | "suppliers" | "invoices" | "reports" };
+const icons = { dashboard: LayoutDashboard, transactions: ArrowLeftRight, reconciliation: GitCompare, income: TrendingUp, expenses: Receipt, customers: Contact, suppliers: Truck, invoices: FileText, reports: BarChart3, team: Users, settings: Settings };
 
 export function Sidebar({ items, businessName, userName, role }: { items: Item[]; businessName: string; userName: string; role: string }) {
   const [open, setOpen] = useState(false);
