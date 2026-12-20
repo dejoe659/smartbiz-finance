@@ -4,8 +4,6 @@ import { logAudit } from "@/server/audit";
 import { toCsv } from "@/lib/csv";
 import { getReceivables, getReportSummary, getTransactionsForExport, lagosDay, parseRange } from "@/server/services/reports";
 
-export const dynamic = "force-dynamic";
-
 const TYPES = ["transactions", "profit-loss", "receivables", "reconciliation"] as const;
 
 export async function GET(req: Request) {
