@@ -24,4 +24,5 @@ Never commit `.env.local`.
 - [x] Phase 7: payments and transactions (search, filters, sorting, pagination, void with audit trail)
 - [x] Phase 8: reconciliation engine (CSV statement import, scoring, review queue, manual match, history)
 - [x] Phase 9: income and expenses (ledger-backed, categories, filters)
-- [ ] Phases 10-15: customers and suppliers, invoices, reports, audit and notifications, testing, final deployment
+- [x] Phase 10: customers and suppliers (search, history, safe delete)
+- [ ] Phases 11-15: invoices, reports, audit and notifications, testing, final deployment

@@ -12,6 +12,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     ...(can(role, "transactions:view") ? [{ href: "/dashboard/transactions", label: "Transactions", icon: "transactions" as const }] : []),
     ...(can(role, "income:manage") ? [{ href: "/dashboard/income", label: "Income", icon: "income" as const }] : []),
     ...(can(role, "expenses:manage") ? [{ href: "/dashboard/expenses", label: "Expenses", icon: "expenses" as const }] : []),
+    ...(can(role, "customers:manage") ? [{ href: "/dashboard/customers", label: "Customers", icon: "customers" as const }] : []),
+    ...(can(role, "expenses:manage") ? [{ href: "/dashboard/suppliers", label: "Suppliers", icon: "suppliers" as const }] : []),
     ...(can(role, "reconciliation:run") ? [{ href: "/dashboard/reconciliation", label: "Reconciliation", icon: "reconciliation" as const }] : []),
     ...(can(role, "members:manage") ? [{ href: "/dashboard/team", label: "Team", icon: "team" as const }] : []),
     ...(can(role, "business:manage") ? [{ href: "/dashboard/settings", label: "Settings", icon: "settings" as const }] : []),
