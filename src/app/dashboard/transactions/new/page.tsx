@@ -5,7 +5,9 @@ import { RecordPaymentForm } from "@/components/transactions/record-payment-form
 
 export const metadata = { title: "Record payment | SmartBiz Finance" };
 
-export default async function NewTransactionPage() {
+export default async function NewTransactionPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const invoice = Array.isArray(sp.invoice) ? sp.invoice[0] : sp.invoice;
   const { businessId } = await requireBusinessContext("transactions:record");
   const options = await getPaymentFormOptions(businessId);
   return (
@@ -13,7 +15,7 @@ export default async function NewTransactionPage() {
       <Link href="/dashboard/transactions" className="text-sm text-electric hover:underline">← Transactions</Link>
       <h1 className="mt-2 text-2xl font-bold text-navy">Record a payment</h1>
       <p className="mt-1 text-sm text-slate-600">Link it to an invoice to update the invoice balance automatically. Amounts cannot be edited afterwards; void and re-enter if you make a mistake.</p>
-      <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm"><RecordPaymentForm customers={options.customers} invoices={options.invoices} /></div>
+      <div className="mt-6 rounded-2xl bg-white p-6 shadow-sm"><RecordPaymentForm defaultInvoiceId={invoice} customers={options.customers} invoices={options.invoices} /></div>
     </div>
   );
 }

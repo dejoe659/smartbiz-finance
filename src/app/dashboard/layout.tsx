@@ -10,6 +10,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const items = [
     { href: "/dashboard", label: "Dashboard", icon: "dashboard" as const },
     ...(can(role, "transactions:view") ? [{ href: "/dashboard/transactions", label: "Transactions", icon: "transactions" as const }] : []),
+    ...(can(role, "invoices:manage") ? [{ href: "/dashboard/invoices", label: "Invoices", icon: "invoices" as const }] : []),
     ...(can(role, "income:manage") ? [{ href: "/dashboard/income", label: "Income", icon: "income" as const }] : []),
     ...(can(role, "expenses:manage") ? [{ href: "/dashboard/expenses", label: "Expenses", icon: "expenses" as const }] : []),
     ...(can(role, "customers:manage") ? [{ href: "/dashboard/customers", label: "Customers", icon: "customers" as const }] : []),
@@ -21,7 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   return (
     <div className="min-h-screen bg-surface lg:flex">
       <Sidebar items={items} businessName={business.name} userName={user.name} role={role} />
-      <main className="min-w-0 flex-1 px-4 py-8 lg:px-10">{children}</main>
+      <main className="min-w-0 flex-1 px-4 py-8 lg:px-10 print:p-0">{children}</main>
     </div>
   );
 }

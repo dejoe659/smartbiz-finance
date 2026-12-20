@@ -25,4 +25,5 @@ Never commit `.env.local`.
 - [x] Phase 8: reconciliation engine (CSV statement import, scoring, review queue, manual match, history)
 - [x] Phase 9: income and expenses (ledger-backed, categories, filters)
 - [x] Phase 10: customers and suppliers (search, history, safe delete)
-- [ ] Phases 11-15: invoices, reports, audit and notifications, testing, final deployment
+- [x] Phase 11: invoices (numbering, VAT, drafts, void, printable PDF view, record payment from invoice)
+- [ ] Phases 12-15: reports, audit and notifications, testing, final deployment

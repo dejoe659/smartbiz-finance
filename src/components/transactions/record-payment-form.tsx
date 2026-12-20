@@ -9,18 +9,20 @@ import { formatNaira } from "@/lib/format";
 import { Field, inputClass, buttonClass } from "@/components/auth/auth-shell";
 
 type Props = {
+  defaultInvoiceId?: string;
   customers: { id: string; name: string }[];
   invoices: { id: string; label: string; balance: number }[];
 };
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
 
-export function RecordPaymentForm({ customers, invoices }: Props) {
+export function RecordPaymentForm({ customers, invoices, defaultInvoiceId }: Props) {
+  const preset = invoices.find((i) => i.id === defaultInvoiceId);
   const router = useRouter();
   const [error, setError] = useState("");
   const { register, handleSubmit, control, setValue, formState: { errors, isSubmitting } } = useForm<RecordPaymentInput>({
     resolver: zodResolver(recordPaymentSchema),
-    defaultValues: { channel: "CASH", status: "SUCCESSFUL", transactionDate: today() },
+    defaultValues: { channel: "CASH", status: "SUCCESSFUL", transactionDate: today(), ...(preset ? { invoiceId: preset.id, amount: preset.balance } : {}) },
   });
   const invoiceId = useWatch({ control, name: "invoiceId" });
   const invoice = invoices.find((i) => i.id === invoiceId);
