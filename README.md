@@ -27,4 +27,5 @@ Never commit `.env.local`.
 - [x] Phase 10: customers and suppliers (search, history, safe delete)
 - [x] Phase 11: invoices (numbering, VAT, drafts, void, printable PDF view, record payment from invoice)
 - [x] Phase 12: reports (profit and loss, channels, reconciliation summary, receivables aging, CSV export, print)
-- [ ] Phases 13-15: audit and notifications, testing, final deployment
+- [x] Phase 13: audit trail, notifications (overdue and pending reminders), show/hide password, change and reset password
+- [ ] Phases 14-15: testing, final deployment

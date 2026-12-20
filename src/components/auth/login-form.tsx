@@ -1,4 +1,5 @@
 "use client";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -30,7 +31,7 @@ export function LoginForm() {
         <input type="email" autoComplete="email" className={inputClass} {...register("email")} />
       </Field>
       <Field label="Password" error={errors.password?.message}>
-        <input type="password" autoComplete="current-password" className={inputClass} {...register("password")} />
+        <PasswordInput autoComplete="current-password" {...register("password")} />
       </Field>
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button className={buttonClass} disabled={isSubmitting}>{isSubmitting ? "Signing in..." : "Sign in"}</button>

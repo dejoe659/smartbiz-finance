@@ -1,4 +1,5 @@
 "use client";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,7 +26,7 @@ export function RegisterForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <Field label="Full name" error={errors.name?.message}><input className={inputClass} {...register("name")} /></Field>
       <Field label="Email" error={errors.email?.message}><input type="email" className={inputClass} {...register("email")} /></Field>
-      <Field label="Password" error={errors.password?.message}><input type="password" autoComplete="new-password" className={inputClass} {...register("password")} /></Field>
+      <Field label="Password" error={errors.password?.message}><PasswordInput autoComplete="new-password" {...register("password")} /></Field>
       <hr className="border-slate-200" />
       <Field label="Business name" error={errors.businessName?.message}><input className={inputClass} {...register("businessName")} /></Field>
       <Field label="Business category" error={errors.businessCategory?.message}>

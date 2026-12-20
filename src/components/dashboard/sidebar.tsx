@@ -2,11 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Landmark, LayoutDashboard, Users, Settings, Menu, X, ArrowLeftRight, GitCompare, TrendingUp, Receipt, Contact, Truck, FileText, BarChart3 } from "lucide-react";
+import { Landmark, LayoutDashboard, Users, Settings, Menu, X, ArrowLeftRight, GitCompare, TrendingUp, Receipt, Contact, Truck, FileText, BarChart3, Bell, ScrollText, UserCircle } from "lucide-react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 
-type Item = { href: string; label: string; icon: "dashboard" | "team" | "settings" | "transactions" | "reconciliation" | "income" | "expenses" | "customers" | "suppliers" | "invoices" | "reports" };
-const icons = { dashboard: LayoutDashboard, transactions: ArrowLeftRight, reconciliation: GitCompare, income: TrendingUp, expenses: Receipt, customers: Contact, suppliers: Truck, invoices: FileText, reports: BarChart3, team: Users, settings: Settings };
+type Item = { badge?: number; href: string; label: string; icon: "dashboard" | "team" | "settings" | "transactions" | "reconciliation" | "income" | "expenses" | "customers" | "suppliers" | "invoices" | "reports" | "notifications" | "audit" | "account" };
+const icons = { dashboard: LayoutDashboard, transactions: ArrowLeftRight, reconciliation: GitCompare, income: TrendingUp, expenses: Receipt, customers: Contact, suppliers: Truck, invoices: FileText, reports: BarChart3, notifications: Bell, audit: ScrollText, account: UserCircle, team: Users, settings: Settings };
 
 export function Sidebar({ items, businessName, userName, role }: { items: Item[]; businessName: string; userName: string; role: string }) {
   const [open, setOpen] = useState(false);
@@ -25,6 +25,7 @@ export function Sidebar({ items, businessName, userName, role }: { items: Item[]
             className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition ${active ? "bg-electric text-white" : "text-blue-100 hover:bg-white/10"}`}
           >
             <Icon className="h-4 w-4" /> {it.label}
+            {!!it.badge && <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white">{it.badge > 99 ? "99+" : it.badge}</span>}
           </Link>
         );
       })}

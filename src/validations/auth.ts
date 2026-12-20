@@ -26,3 +26,13 @@ export const forgotSchema = z.object({ email: z.string().trim().email("Enter a v
 export const resetSchema = z.object({
   password: z.string().min(8, "At least 8 characters").max(128),
 });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    newPassword: z.string().min(8, "At least 8 characters").max(128),
+    confirm: z.string(),
+  })
+  .refine((v) => v.newPassword === v.confirm, { message: "Passwords do not match", path: ["confirm"] })
+  .refine((v) => v.newPassword !== v.currentPassword, { message: "Choose a different password", path: ["newPassword"] });
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

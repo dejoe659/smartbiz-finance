@@ -101,3 +101,21 @@ export async function setMemberActiveAction(membershipId: string, active: boolea
     return toResult(e);
   }
 }
+
+/** The owner sets a new password for an employee who is locked out. All their sessions end, and the reset is logged. */
+export async function resetMemberPasswordAction(membershipId: string, newPassword: string): Promise<ActionResult> {
+  try {
+    const ctx = await requireActionContext("members:manage");
+    if (typeof newPassword !== "string" || newPassword.length < 8 || newPassword.length > 128) return { ok: false, error: "The password must be 8 to 128 characters." };
+    const m = await loadManageableMember(membershipId, ctx.businessId, ctx.user.id);
+    const hash = await (await auth.$context).password.hash(newPassword);
+    const res = await prisma.account.updateMany({ where: { userId: m.userId, providerId: "credential" }, data: { password: hash } });
+    if (res.count === 0) throw new ActionError("This user has no password login to reset.");
+    await prisma.session.deleteMany({ where: { userId: m.userId } });
+    await logAudit({ businessId: ctx.businessId, userId: ctx.user.id, action: "MEMBER_PASSWORD_RESET", entity: "BusinessMembership", entityId: m.id });
+    revalidatePath("/dashboard/team");
+    return { ok: true };
+  } catch (e) {
+    return toResult(e);
+  }
+}

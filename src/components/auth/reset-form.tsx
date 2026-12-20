@@ -1,4 +1,5 @@
 "use client";
+import { PasswordInput } from "@/components/ui/password-input";
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -6,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { authClient } from "@/lib/auth-client";
 import { resetSchema } from "@/validations/auth";
-import { Field, inputClass, buttonClass } from "./auth-shell";
+import { Field, buttonClass } from "./auth-shell";
 
 type Values = z.infer<typeof resetSchema>;
 
@@ -27,7 +28,7 @@ export function ResetForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <Field label="New password" error={errors.password?.message}><input type="password" autoComplete="new-password" className={inputClass} {...register("password")} /></Field>
+      <Field label="New password" error={errors.password?.message}><PasswordInput autoComplete="new-password" {...register("password")} /></Field>
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
       <button className={buttonClass} disabled={isSubmitting}>{isSubmitting ? "Saving..." : "Set new password"}</button>
     </form>
