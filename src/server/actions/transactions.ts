@@ -92,7 +92,7 @@ export async function voidTransactionAction(id: string, reason: string): Promise
       if (t.payment) {
         await tx.payment.update({ where: { id: t.payment.id }, data: { status: "VOID" } });
         if (t.payment.invoiceId && t.status === "SUCCESSFUL") {
-          const inv = await tx.invoice.findUnique({ where: { id: t.payment.invoiceId } });
+          const inv = await tx.invoice.findFirst({ where: { id: t.payment.invoiceId, businessId: ctx.businessId } });
           if (inv) {
             const paid = Math.max(0, round2(Number(inv.amountPaid) - Number(t.amount)));
             await tx.invoice.update({ where: { id: inv.id }, data: { amountPaid: paid, status: computeInvoiceStatus(Number(inv.total), paid, inv.dueDate) } });
@@ -124,7 +124,7 @@ export async function resolvePendingAction(id: string, outcome: "SUCCESSFUL" | "
       if (t.payment) {
         await tx.payment.update({ where: { id: t.payment.id }, data: { status: outcome } });
         if (outcome === "SUCCESSFUL" && t.payment.invoiceId) {
-          const inv = await tx.invoice.findUnique({ where: { id: t.payment.invoiceId } });
+          const inv = await tx.invoice.findFirst({ where: { id: t.payment.invoiceId, businessId: ctx.businessId } });
           if (inv) {
             const paid = round2(Number(inv.amountPaid) + Number(t.amount));
             if (paid > Number(inv.total)) throw new ActionError("Confirming this would overpay the invoice.");
