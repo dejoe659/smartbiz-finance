@@ -1,0 +1,292 @@
+erDiagram
+    BankStatementImport ||--o{ BankStatementRecord : "importId"
+    BankStatementImport |o--o{ Reconciliation : "importId"
+    BankStatementRecord ||--o{ ReconciliationMatch : "recordId"
+    Business |o--o{ AuditLog : "businessId"
+    Business ||--o{ BankStatementImport : "businessId"
+    Business ||--o{ BankStatementRecord : "businessId"
+    Business ||--o{ BusinessMembership : "businessId"
+    Business ||--o{ Customer : "businessId"
+    Business ||--o{ Expense : "businessId"
+    Business ||--o{ ExpenseCategory : "businessId"
+    Business ||--o{ Income : "businessId"
+    Business ||--o{ Invoice : "businessId"
+    Business ||--o{ Notification : "businessId"
+    Business ||--o{ Payment : "businessId"
+    Business ||--o{ Product : "businessId"
+    Business ||--o{ Reconciliation : "businessId"
+    Business ||--o{ Supplier : "businessId"
+    Business ||--o{ Transaction : "businessId"
+    Customer |o--o{ Income : "customerId"
+    Customer |o--o{ Invoice : "customerId"
+    Customer |o--o{ Payment : "customerId"
+    Expense |o--o{ Transaction : "expenseId"
+    ExpenseCategory |o--o{ Expense : "categoryId"
+    Income |o--o{ Transaction : "incomeId"
+    Invoice ||--o{ InvoiceItem : "invoiceId"
+    Invoice |o--o{ Payment : "invoiceId"
+    Payment |o--o{ Transaction : "paymentId"
+    Product |o--o{ InvoiceItem : "productId"
+    Reconciliation ||--o{ ReconciliationMatch : "reconciliationId"
+    Supplier |o--o{ Expense : "supplierId"
+    Transaction |o--o{ ReconciliationMatch : "transactionId"
+    User ||--o{ Account : "userId"
+    User |o--o{ AuditLog : "userId"
+    User ||--o{ BusinessMembership : "userId"
+    User |o--o{ Notification : "userId"
+    User ||--o{ Session : "userId"
+    User {
+        string id PK
+        string name
+        string email
+        boolean emailVerified
+        string image
+        enum systemRole
+        datetime createdAt
+        datetime updatedAt
+    }
+    Session {
+        string id PK
+        datetime expiresAt
+        string token
+        datetime createdAt
+        datetime updatedAt
+        string ipAddress
+        string userAgent
+        string userId FK
+    }
+    Account {
+        string id PK
+        string accountId
+        string providerId
+        string userId FK
+        string accessToken
+        string refreshToken
+        string idToken
+        datetime accessTokenExpiresAt
+        datetime refreshTokenExpiresAt
+        string scope
+        string password
+        datetime createdAt
+        datetime updatedAt
+    }
+    Verification {
+        string id PK
+        string identifier
+        string value
+        datetime expiresAt
+        datetime createdAt
+        datetime updatedAt
+    }
+    Business {
+        string id PK
+        string name
+        string category
+        string address
+        string phone
+        string email
+        string currency
+        string timezone
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+    BusinessMembership {
+        string id PK
+        string userId FK
+        string businessId FK
+        enum role
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+    Customer {
+        string id PK
+        string businessId FK
+        string name
+        string phone
+        string email
+        string address
+        datetime createdAt
+        datetime updatedAt
+    }
+    Supplier {
+        string id PK
+        string businessId FK
+        string name
+        string phone
+        string email
+        string address
+        datetime createdAt
+        datetime updatedAt
+    }
+    Product {
+        string id PK
+        string businessId FK
+        string name
+        string description
+        decimal unitPrice
+        boolean isService
+        datetime createdAt
+        datetime updatedAt
+    }
+    Invoice {
+        string id PK
+        string businessId FK
+        string customerId FK
+        string invoiceNumber
+        enum status
+        datetime issueDate
+        datetime dueDate
+        decimal subtotal
+        decimal taxAmount
+        decimal total
+        decimal amountPaid
+        string notes
+        datetime createdAt
+        datetime updatedAt
+    }
+    InvoiceItem {
+        string id PK
+        string invoiceId FK
+        string productId FK
+        string description
+        decimal quantity
+        decimal unitPrice
+        decimal lineTotal
+    }
+    Payment {
+        string id PK
+        string businessId FK
+        string customerId FK
+        string invoiceId FK
+        string reference
+        decimal amount
+        enum channel
+        enum status
+        string payerName
+        datetime paidAt
+        string description
+        string recordedById
+        datetime createdAt
+        datetime updatedAt
+    }
+    Transaction {
+        string id PK
+        string businessId FK
+        enum type
+        string reference
+        decimal amount
+        enum channel
+        enum status
+        enum reconStatus
+        string description
+        datetime transactionDate
+        string paymentId FK
+        string incomeId FK
+        string expenseId FK
+        datetime voidedAt
+        string voidReason
+        string recordedById
+        datetime createdAt
+        datetime updatedAt
+    }
+    Income {
+        string id PK
+        string businessId FK
+        string customerId FK
+        string category
+        decimal amount
+        datetime receivedAt
+        string description
+        datetime createdAt
+        datetime updatedAt
+    }
+    ExpenseCategory {
+        string id PK
+        string businessId FK
+        string name
+        datetime createdAt
+    }
+    Expense {
+        string id PK
+        string businessId FK
+        string categoryId FK
+        string supplierId FK
+        decimal amount
+        enum channel
+        datetime spentAt
+        string description
+        string receiptUrl
+        datetime createdAt
+        datetime updatedAt
+    }
+    BankStatementImport {
+        string id PK
+        string businessId FK
+        string fileName
+        string bankName
+        enum status
+        int rowCount
+        string importedById
+        datetime createdAt
+    }
+    BankStatementRecord {
+        string id PK
+        string businessId FK
+        string importId FK
+        string reference
+        decimal amount
+        string narration
+        string payerName
+        datetime valueDate
+        enum status
+        string rowHash
+        datetime createdAt
+    }
+    Reconciliation {
+        string id PK
+        string businessId FK
+        string importId FK
+        string runById
+        int totalRecords
+        int matchedCount
+        int unmatchedCount
+        string notes
+        datetime createdAt
+    }
+    ReconciliationMatch {
+        string id PK
+        string reconciliationId FK
+        string transactionId FK
+        string recordId FK
+        enum status
+        decimal confidence
+        decimal matchedAmount
+        string reasons
+        string reviewedById
+        datetime reviewedAt
+        string decisionNote
+        datetime createdAt
+    }
+    Notification {
+        string id PK
+        string businessId FK
+        string userId FK
+        enum type
+        string title
+        string message
+        boolean isRead
+        datetime createdAt
+    }
+    AuditLog {
+        string id PK
+        string businessId FK
+        string userId FK
+        string action
+        string entity
+        string entityId
+        json details
+        string ipAddress
+        datetime createdAt
+    }

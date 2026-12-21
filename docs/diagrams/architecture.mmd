@@ -1,0 +1,20 @@
+flowchart LR
+    browser["Browser (Next.js pages, React Hook Form, Recharts)"]
+    subgraph Vercel
+        pages["App Router pages (server components)"]
+        actions["Server Actions"]
+        api["API routes: /api/auth, /api/reports/csv"]
+        svc["Services and engine (Zod validation, RBAC, business scoping)"]
+    end
+    subgraph Neon
+        db[("PostgreSQL via Prisma")]
+    end
+    gh["GitHub repository"]
+    browser --> pages
+    browser --> actions
+    browser --> api
+    pages --> svc
+    actions --> svc
+    api --> svc
+    svc --> db
+    gh -- "push triggers build" --> Vercel

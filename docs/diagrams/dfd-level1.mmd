@@ -1,0 +1,35 @@
+flowchart TB
+    users([Owner / Accountant / Cashier])
+    csv([Bank statement CSV])
+    p1["1.0 Authenticate and authorise"]
+    p2["2.0 Record payments, income, expenses"]
+    p3["3.0 Manage customers, suppliers, invoices"]
+    p4["4.0 Import statement and reconcile"]
+    p5["5.0 Report and export"]
+    p6["6.0 Audit and notify"]
+    d1[("D1 Users, sessions, memberships")]
+    d2[("D2 Transactions, payments, income, expenses")]
+    d3[("D3 Customers, suppliers, invoices")]
+    d4[("D4 Statement records, reconciliations, matches")]
+    d5[("D5 Audit log, notifications")]
+    users --> p1
+    p1 <--> d1
+    p1 --> p2
+    p1 --> p3
+    p1 --> p4
+    p1 --> p5
+    p2 <--> d2
+    p2 <--> d3
+    p3 <--> d3
+    csv --> p4
+    p4 <--> d4
+    p4 <--> d2
+    p5 --> d2
+    p5 --> d3
+    p5 --> d4
+    p5 --> users
+    p2 --> p6
+    p3 --> p6
+    p4 --> p6
+    p6 --> d5
+    p6 --> users

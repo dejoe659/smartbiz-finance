@@ -1,0 +1,43 @@
+flowchart LR
+    owner([Business Owner])
+    acct([Accountant])
+    cash([Cashier])
+    subgraph SmartBiz Finance
+        uc1(Register business and sign in)
+        uc2(Record customer payment)
+        uc3(Manage customers and invoices)
+        uc4(Record income and expenses)
+        uc5(Manage suppliers)
+        uc6(Import bank statement)
+        uc7(Approve, reject or dispute matches)
+        uc8(View dashboard and reports)
+        uc9(Void transactions and invoices)
+        uc10(Manage team and reset passwords)
+        uc11(Edit business settings)
+        uc12(View audit trail)
+    end
+    cash --> uc1
+    cash --> uc2
+    cash --> uc3
+    acct --> uc1
+    acct --> uc2
+    acct --> uc3
+    acct --> uc4
+    acct --> uc5
+    acct --> uc6
+    acct --> uc7
+    acct --> uc8
+    acct --> uc9
+    acct --> uc12
+    owner --> uc1
+    owner --> uc2
+    owner --> uc3
+    owner --> uc4
+    owner --> uc5
+    owner --> uc6
+    owner --> uc7
+    owner --> uc8
+    owner --> uc9
+    owner --> uc10
+    owner --> uc11
+    owner --> uc12

@@ -1,0 +1,23 @@
+flowchart TD
+    A[Upload bank statement CSV] --> B[Parse rows: dates, amounts, references]
+    B --> C{Row is a credit?}
+    C -- no --> D[Skip and count debit rows]
+    C -- yes --> E[Hash row and store]
+    E --> F{Hash already stored?}
+    F -- yes --> G[Ignore: already imported]
+    F -- repeats inside the file --> H[Mark DUPLICATE]
+    F -- no --> I[Status UNMATCHED]
+    I --> J[Score every statement row against every unmatched bank-type payment]
+    J --> K[Pick best pairs, one-to-one, minimum confidence 35]
+    K --> L{Reference exact AND amount exact AND within 2 days?}
+    L -- yes --> M[MATCHED automatically]
+    L -- no --> N[PENDING REVIEW]
+    N --> O{Reviewer decision}
+    O -- approve --> P[MATCHED or PARTIALLY MATCHED]
+    O -- reject --> Q[Back to UNMATCHED, pair never proposed again]
+    O -- dispute --> R[DISPUTED]
+    K --> S[Rows with no partner stay UNMATCHED for manual matching]
+    M --> T[Audit log and notification]
+    P --> T
+    Q --> T
+    R --> T

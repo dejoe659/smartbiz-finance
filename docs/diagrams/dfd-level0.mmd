@@ -1,0 +1,13 @@
+flowchart LR
+    owner([Business Owner])
+    acct([Accountant])
+    cash([Cashier])
+    bank([Bank statement CSV file])
+    sys[["SmartBiz Finance system"]]
+    owner -- "business setup, team, approvals, reports" --> sys
+    acct -- "income, expenses, reconciliation decisions" --> sys
+    cash -- "payments, customers, invoices" --> sys
+    bank -- "uploaded by a user" --> sys
+    sys -- "dashboard, invoices, reports, CSV exports, alerts" --> owner
+    sys -- "review queue, ledger, reports" --> acct
+    sys -- "receipts of recorded payments, invoice view" --> cash

@@ -1,0 +1,9 @@
+flowchart LR
+    req[Request] --> s{Signed in?}
+    s -- no --> login[Redirect to login]
+    s -- yes --> m{Active business membership?}
+    m -- no --> reg[Redirect to register]
+    m -- yes --> p{Role has the permission?}
+    p -- no --> deny[Redirect or refuse]
+    p -- yes --> q[Query filtered by the user's businessId]
+    q --> a[Action recorded in the audit log]
