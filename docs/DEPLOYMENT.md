@@ -41,7 +41,7 @@ For future schema changes: edit the schema, run `npx prisma migrate dev --name w
 ## Demo data and accounts
 The live database contains a demo business, "Mama Ngozi Provisions", with three demo logins (`demo.owner@example.com`, `demo.accountant@example.com`, `demo.cashier@example.com`) that share a password which was shown in the project chat. **Treat that password as public.** The seeder is `src/server/seed/demo.ts` (idempotent).
 
-Before real customers use the system, remove the demo data. The statements below have **not been run**; take a Neon branch or snapshot first and review what they delete:
+Before real customers use the system, remove the demo data. The table names and delete cascades in the statements below were checked against the live database (deleting the business removes its data; deleting a user removes their sessions, login and membership and blanks their name in old audit rows), but the statements themselves have **not been run**. Take a Neon branch or snapshot first and review what they delete:
 ```sql
 DELETE FROM "Business" WHERE id = 'demo_biz';          -- cascades to its transactions, invoices, statements, etc.
 DELETE FROM "user" WHERE email IN
