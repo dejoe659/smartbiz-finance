@@ -154,7 +154,7 @@ During development a seeded demo business (Mama Ngozi Provisions) was used to ex
 - No live bank integration; users upload CSV files (maximum about 900 KB or 5,000 rows each).
 - Invoice line items are free text; there is no product catalogue screen.
 - Notifications are shared by everyone in the business (one read state).
-- Password-reset emails need an email sender to be configured; until then owners reset employees' passwords.
+- Password-reset emails use Resend's test sender, which only delivers to the Resend account owner; to email other users a domain must be verified. Owners can also reset employees' passwords directly.
 - Each user belongs to one business.
 - No end-to-end browser tests; no Content-Security-Policy; rate limiting covers sign-in only.
 - Invoices print through the browser's "save as PDF"; there is no server-generated PDF file.

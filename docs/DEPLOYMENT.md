@@ -14,7 +14,7 @@
 | `DIRECT_URL` | Prisma migrations | Neon **direct** string |
 | `BETTER_AUTH_SECRET` | Signs sessions | At least 16 characters; `openssl rand -base64 32` |
 | `NEXT_PUBLIC_SITE_URL` | Public address | `https://smartbiz-finance.vercel.app` |
-| `RESEND_API_KEY`, `EMAIL_FROM` | Password-reset email | Optional; without them reset links are only logged on the server |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Password-reset email | Set in production with Resend's test sender (`onboarding@resend.dev`), which only delivers to the Resend account owner; verify a domain in Resend and change `EMAIL_FROM` to email other users. Without them reset links are only logged on the server |
 
 Set secrets in Vercel under Project > Settings > Environment Variables, marked sensitive. Never commit `.env.local` and never paste a connection string into chat or code.
 

@@ -50,4 +50,4 @@ docs/              documentation and diagrams
 ## Status
 All 15 planned phases are complete: setup, database, schema, authentication, business and team, dashboard, payments, reconciliation, income and expenses, customers and suppliers, invoices, reports, audit and notifications, testing and security, documentation and deployment.
 
-Known limits: no live bank feed, no browser end-to-end tests, password-reset email needs a sender configured. Full list in the project documentation.
+Known limits: no live bank feed, no browser end-to-end tests, password-reset email uses Resend's test sender, so it only reaches the Resend account owner until a domain is verified. Full list in the project documentation.

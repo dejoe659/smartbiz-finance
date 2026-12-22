@@ -32,5 +32,5 @@ Run the automated checks with `npm test` (Vitest). CI runs lint, the type check 
 - **No live-database isolation test.** The isolation check is static. It catches a forgotten `businessId` but is not a penetration test.
 - **No Content-Security-Policy header.** A strict one needs nonce handling that has not been set up.
 - **Rate limiting covers sign-in only.** Other endpoints rely on authentication.
-- **Password reset by email is not live** until an email sender is configured. Owners can reset an employee's password from the Team page.
+- **Password reset by email is configured but not tested end to end.** It uses Resend's test sender, which only delivers to the Resend account owner, so it cannot reach employees until a domain is verified. Owners can reset an employee's password from the Team page.
 - Figures are management figures, not audited accounts.
