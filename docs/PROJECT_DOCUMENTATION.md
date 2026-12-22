@@ -48,7 +48,7 @@ The system gives small businesses a low-cost way to catch missing, short-paid an
 | Income and expenses | Record other income and expenses by category; add categories; filter by date and category. |
 | Customers and suppliers | Create, edit, search; show history and amount owed; delete only when no history exists. |
 | Invoices | Numbered invoices with line items and 7.5% VAT or none; drafts; issue; automatic overdue status; void with reason; printable / save-as-PDF view; record a payment from the invoice. |
-| Reports | Profit and loss, revenue by channel, reconciliation summary, receivables aging; CSV export; print. |
+| Reports | Profit and loss, revenue by channel, money in and out by bank account, reconciliation summary, receivables aging; CSV export; print. |
 | Audit and notifications | Audit trail with filters; notifications for reconciliation results, overdue invoices and long-pending payments. |
 
 ### 2.2 Non-functional requirements

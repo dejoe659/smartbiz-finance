@@ -18,6 +18,7 @@ export function parseFilters(sp: SP) {
     channel: oneOf(CHANNELS, one(sp.channel)),
     status: oneOf(TX_STATUSES, one(sp.status)),
     recon: oneOf(RECON_STATUSES, one(sp.recon)),
+    account: one(sp.account).slice(0, 40),
     fromRaw: from ? one(sp.from) : "",
     toRaw: to ? one(sp.to) : "",
     from: from ? new Date(`${one(sp.from)}T00:00:00+01:00`) : undefined,
@@ -39,6 +40,7 @@ export async function listTransactions(businessId: string, onlyUserId: string | 
     ...(f.channel ? { channel: f.channel } : {}),
     ...(f.status ? { status: f.status } : {}),
     ...(f.recon ? { reconStatus: f.recon } : {}),
+    ...(f.account ? { bankAccountId: f.account === "none" ? null : f.account } : {}),
     ...(f.from || f.to ? { transactionDate: { ...(f.from ? { gte: f.from } : {}), ...(f.to ? { lte: f.to } : {}) } } : {}),
     ...(f.q
       ? {

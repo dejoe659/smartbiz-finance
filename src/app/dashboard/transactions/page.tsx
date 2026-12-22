@@ -4,6 +4,7 @@ import { can } from "@/lib/permissions";
 import { listTransactions, parseFilters, PAGE_SIZE } from "@/server/services/transactions";
 import { formatNaira, formatDate } from "@/lib/format";
 import { channelLabel } from "@/validations/transaction";
+import { getBankAccountOptions } from "@/server/services/bank-accounts";
 import { TransactionFilters } from "@/components/transactions/filters";
 import { StatusBadge, ReconBadge } from "@/components/transactions/badges";
 
@@ -13,11 +14,11 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
   const { user, role, businessId } = await requireBusinessContext("transactions:view");
   const f = parseFilters(await searchParams);
   const onlyMine = role === "CASHIER";
-  const { rows, total, pages } = await listTransactions(businessId, onlyMine ? user.id : null, f);
+  const [{ rows, total, pages }, bankAccounts] = await Promise.all([listTransactions(businessId, onlyMine ? user.id : null, f), getBankAccountOptions(businessId)]);
 
   const query = (over: Record<string, string>) => {
     const p = new URLSearchParams();
-    const base: Record<string, string> = { q: f.q, type: f.type ?? "", channel: f.channel ?? "", status: f.status ?? "", recon: f.recon ?? "", from: f.fromRaw, to: f.toRaw, sort: f.sort, dir: f.dir, page: String(f.page) };
+    const base: Record<string, string> = { q: f.q, type: f.type ?? "", channel: f.channel ?? "", status: f.status ?? "", recon: f.recon ?? "", account: f.account, from: f.fromRaw, to: f.toRaw, sort: f.sort, dir: f.dir, page: String(f.page) };
     Object.entries({ ...base, ...over }).forEach(([k, v]) => v && p.set(k, v));
     return `/dashboard/transactions?${p.toString()}`;
   };
@@ -36,7 +37,7 @@ export default async function TransactionsPage({ searchParams }: { searchParams:
         )}
       </div>
 
-      <TransactionFilters initial={{ q: f.q, type: f.type ?? "", channel: f.channel ?? "", status: f.status ?? "", recon: f.recon ?? "", from: f.fromRaw, to: f.toRaw }} sort={f.sort} dir={f.dir} />
+      <TransactionFilters initial={{ q: f.q, type: f.type ?? "", channel: f.channel ?? "", status: f.status ?? "", recon: f.recon ?? "", account: f.account, from: f.fromRaw, to: f.toRaw }} sort={f.sort} dir={f.dir} accounts={bankAccounts} />
 
       <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
         <table className="w-full text-left text-sm">

@@ -28,6 +28,23 @@ export async function getReportSummary(businessId: string, range: Range) {
     prisma.transaction.aggregate({ where: { businessId, type: "INCOME", ...okTx, transactionDate: dateWhere, paymentId: { not: null } }, _sum: { amount: true }, _count: true }),
     prisma.transaction.groupBy({ by: ["reconStatus"], where: { businessId, type: "INCOME", ...okTx, channel: { not: "CASH" }, transactionDate: dateWhere }, _sum: { amount: true }, _count: true }),
   ]);
+  const [inByAcct, outByAcct, accts] = await Promise.all([
+    prisma.transaction.groupBy({ by: ["bankAccountId"], where: { businessId, type: "INCOME", ...okTx, transactionDate: dateWhere }, _sum: { amount: true }, _count: true }),
+    prisma.transaction.groupBy({ by: ["bankAccountId"], where: { businessId, type: "EXPENSE", ...okTx, transactionDate: dateWhere }, _sum: { amount: true }, _count: true }),
+    prisma.bankAccount.findMany({ where: { businessId }, select: { id: true, bankName: true, nickname: true, accountNumber: true } }),
+  ]);
+  const acctIds = [...new Set([...inByAcct, ...outByAcct].map((g) => g.bankAccountId))];
+  const byAccount = acctIds.map((id) => {
+    const a = accts.find((x) => x.id === id);
+    const i = inByAcct.find((g) => g.bankAccountId === id);
+    const o = outByAcct.find((g) => g.bankAccountId === id);
+    const moneyIn = num(i?._sum.amount);
+    const moneyOut = num(o?._sum.amount);
+    return {
+      label: a ? `${a.nickname || a.bankName} · ${a.accountNumber.slice(-4)}` : "No bank account (cash or not specified)",
+      tagged: !!a, moneyIn, moneyOut, net: r2(moneyIn - moneyOut), count: (i?._count ?? 0) + (o?._count ?? 0),
+    };
+  }).sort((x, y) => Number(y.tagged) - Number(x.tagged) || y.moneyIn - x.moneyIn);
   const cats = await prisma.expenseCategory.findMany({ where: { businessId }, select: { id: true, name: true } });
   const catName = (id: string | null) => cats.find((c) => c.id === id)?.name ?? "Uncategorised";
 
@@ -48,7 +65,7 @@ export async function getReportSummary(businessId: string, range: Range) {
   return {
     revenue, totalExpenses, grossProfit: r2(revenue - stock), netProfit: r2(revenue - totalExpenses),
     margin: revenue > 0 ? Math.round(((revenue - totalExpenses) / revenue) * 1000) / 10 : 0,
-    channels, expenses, incomeSources, reconRows,
+    channels, expenses, incomeSources, reconRows, byAccount,
     reconRate: reconTotal ? Math.round((reconMatched / reconTotal) * 1000) / 10 : 0, reconTotal,
   };
 }

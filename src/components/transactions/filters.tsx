@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 import { CHANNELS, TX_STATUSES, RECON_STATUSES, channelLabel } from "@/validations/transaction";
 import { inputClass } from "@/components/auth/auth-shell";
+import { bankAccountLabel } from "@/validations/bank-account";
+import type { AccountOption } from "@/components/bank-accounts/account-select";
 
-type Initial = { q: string; type: string; channel: string; status: string; recon: string; from: string; to: string };
+type Initial = { q: string; type: string; channel: string; status: string; recon: string; account: string; from: string; to: string };
 const pretty = (s: string) => s.replaceAll("_", " ").toLowerCase();
 
-export function TransactionFilters({ initial, sort, dir }: { initial: Initial; sort: string; dir: string }) {
+export function TransactionFilters({ initial, sort, dir, accounts = [] }: { initial: Initial; sort: string; dir: string; accounts?: AccountOption[] }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
   const set = (k: keyof Initial) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setV({ ...v, [k]: e.target.value });
@@ -40,6 +42,12 @@ export function TransactionFilters({ initial, sort, dir }: { initial: Initial; s
       <select value={v.recon} onChange={set("recon")} className={inputClass}>
         <option value="">All reconciliation</option>{RECON_STATUSES.map((s) => <option key={s} value={s}>{pretty(s)}</option>)}
       </select>
+      {accounts.length > 0 && (
+        <select value={v.account} onChange={set("account")} className={inputClass}>
+          <option value="">All bank accounts</option><option value="none">No bank account</option>
+          {accounts.map((a) => <option key={a.id} value={a.id}>{bankAccountLabel(a)}</option>)}
+        </select>
+      )}
       <input type="date" value={v.from} onChange={set("from")} className={inputClass} aria-label="From date" />
       <input type="date" value={v.to} onChange={set("to")} className={inputClass} aria-label="To date" />
       <div className="flex gap-2 sm:col-span-2 lg:col-span-4">

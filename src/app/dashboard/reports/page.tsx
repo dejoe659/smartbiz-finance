@@ -72,6 +72,26 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
       </section>
 
       <section className={card}>
+        <h2 className="font-semibold text-navy">Money by bank account</h2>
+        <p className="mt-1 text-xs text-slate-500">Successful income and expenses, grouped by the account staff chose when recording them. This is not your bank balance.</p>
+        {s.byAccount.length === 0 ? <p className="mt-2 text-sm text-slate-500">No transactions in this period.</p> : (
+          <div className="mt-2 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead><tr className="text-xs uppercase text-slate-500"><th className="py-1.5 pr-3">Account</th><th className="px-3">In</th><th className="px-3">Out</th><th className="pl-3 text-right">Net</th></tr></thead>
+              <tbody>
+                {s.byAccount.map((a) => (
+                  <tr key={a.label} className="border-t border-slate-100">
+                    <td className="py-1.5 pr-3">{a.label} <span className="text-xs text-slate-400">({a.count})</span></td>
+                    <td className="px-3">{formatNaira(a.moneyIn)}</td><td className="px-3">{formatNaira(a.moneyOut)}</td><td className="pl-3 text-right font-medium">{formatNaira(a.net)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className={card}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold text-navy">Reconciliation summary</h2>
           <a className={`${dl} print:hidden`} href={`/api/reports/csv?type=reconciliation&${q}`}>Download CSV</a>
