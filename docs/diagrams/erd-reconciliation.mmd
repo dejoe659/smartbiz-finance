@@ -1,0 +1,91 @@
+erDiagram
+    BankStatementImport ||--o{ BankStatementRecord : "importId"
+    BankStatementImport |o--o{ Reconciliation : "importId"
+    BankStatementRecord ||--o{ ReconciliationMatch : "recordId"
+    Business ||--o{ BankStatementImport : "businessId"
+    Business ||--o{ BankStatementRecord : "businessId"
+    Business ||--o{ Reconciliation : "businessId"
+    Business ||--o{ Transaction : "businessId"
+    Reconciliation ||--o{ ReconciliationMatch : "reconciliationId"
+    Transaction |o--o{ ReconciliationMatch : "transactionId"
+    Business {
+        string id PK
+        string name
+        string category
+        string address
+        string phone
+        string email
+        string currency
+        string timezone
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+    Transaction {
+        string id PK
+        string businessId FK
+        enum type
+        string reference
+        decimal amount
+        enum channel
+        enum status
+        enum reconStatus
+        string description
+        datetime transactionDate
+        string paymentId FK
+        string incomeId FK
+        string expenseId FK
+        datetime voidedAt
+        string voidReason
+        string recordedById
+        datetime createdAt
+        datetime updatedAt
+    }
+    BankStatementImport {
+        string id PK
+        string businessId FK
+        string fileName
+        string bankName
+        enum status
+        int rowCount
+        string importedById
+        datetime createdAt
+    }
+    BankStatementRecord {
+        string id PK
+        string businessId FK
+        string importId FK
+        string reference
+        decimal amount
+        string narration
+        string payerName
+        datetime valueDate
+        enum status
+        string rowHash
+        datetime createdAt
+    }
+    Reconciliation {
+        string id PK
+        string businessId FK
+        string importId FK
+        string runById
+        int totalRecords
+        int matchedCount
+        int unmatchedCount
+        string notes
+        datetime createdAt
+    }
+    ReconciliationMatch {
+        string id PK
+        string reconciliationId FK
+        string transactionId FK
+        string recordId FK
+        enum status
+        decimal confidence
+        decimal matchedAmount
+        string reasons
+        string reviewedById
+        datetime reviewedAt
+        string decisionNote
+        datetime createdAt
+    }

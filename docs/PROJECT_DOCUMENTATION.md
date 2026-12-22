@@ -73,9 +73,21 @@ The application is a single Next.js (App Router) project deployed on Vercel. Pag
 ![Use cases](diagrams/usecases.png)
 
 ### 3.4 Entity relationship diagram
-![ERD](diagrams/erd.png)
+The database has 22 tables and 36 relationships. It is shown in three parts so each stays readable; the single full diagram is [diagrams/erd.png](diagrams/erd.png) (zoom in).
 
-22 tables and 36 relationships. Every business record carries a `businessId`. See [DATA_DICTIONARY.md](DATA_DICTIONARY.md) for every column. Important constraints:
+**People, business and logs**
+
+![ERD: people](diagrams/erd-people.png)
+
+**Sales and ledger**
+
+![ERD: ledger](diagrams/erd-ledger.png)
+
+**Reconciliation**
+
+![ERD: reconciliation](diagrams/erd-reconciliation.png)
+
+Better Auth also keeps three tables (Session, Account, Verification) linked to User; they are in the full diagram and the data dictionary. Every business record carries a `businessId`. See [DATA_DICTIONARY.md](DATA_DICTIONARY.md) for every column. Important constraints:
 - `Transaction (businessId, reference)` and `Payment (businessId, reference)` are unique.
 - `BankStatementRecord (businessId, rowHash)` is unique, so importing the same statement twice adds nothing.
 - A transaction links to at most one payment, one income or one expense record.
@@ -136,7 +148,7 @@ Landing, sign in, register, forgot and reset password · Dashboard · Transactio
 ## 5. Testing
 45 automated tests cover the reconciliation engine, statement parsing, CSV export safety, role permissions, money and form validation, invoice status, and a static check that every business-data query is scoped by `businessId`. Details, and what is **not** tested, are in [TESTING.md](TESTING.md).
 
-A seeded demo business (Mama Ngozi Provisions) was used to exercise the system: 198 transactions, 12 invoices and an 82-row statement with deliberate exact matches, short payments, changed references, duplicates and unknown credits. The reconciliation engine's behaviour on that data was checked with the included sample statement.
+During development a seeded demo business (Mama Ngozi Provisions) was used to exercise the system: 198 transactions, 12 invoices and an 82-row statement with deliberate exact matches, short payments, changed references, duplicates and unknown credits. The reconciliation engine's behaviour on that data was checked with a sample statement. The demo business and its logins were deleted from the live database on 21 December 2026; the seeder remains in the repository (`src/server/seed/demo.ts`).
 
 ## 6. Limitations
 - No live bank integration; users upload CSV files (maximum about 900 KB or 5,000 rows each).

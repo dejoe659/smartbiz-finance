@@ -28,10 +28,9 @@ Run the automated checks with `npm test` (Vitest). CI runs lint, the type check 
 
 ## Not covered, and why it matters
 
-- **No browser (end-to-end) tests.** The screens were built and type-checked, and the deployment builds, but no automated test clicks through them. Walk through the demo business by hand before relying on any screen.
+- **No browser (end-to-end) tests.** The screens were built and type-checked, and the deployment builds, but no automated test clicks through them. Register a test business and walk through each screen by hand before relying on it.
 - **No live-database isolation test.** The isolation check is static. It catches a forgotten `businessId` but is not a penetration test.
 - **No Content-Security-Policy header.** A strict one needs nonce handling that has not been set up.
 - **Rate limiting covers sign-in only.** Other endpoints rely on authentication.
 - **Password reset by email is not live** until an email sender is configured. Owners can reset an employee's password from the Team page.
-- **The public demo accounts** (password in the README or chat) must be deleted before real use.
 - Figures are management figures, not audited accounts.

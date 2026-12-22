@@ -1,0 +1,82 @@
+erDiagram
+    Business |o--o{ AuditLog : "businessId"
+    Business ||--o{ BusinessMembership : "businessId"
+    Business ||--o{ Customer : "businessId"
+    Business ||--o{ Notification : "businessId"
+    Business ||--o{ Supplier : "businessId"
+    User |o--o{ AuditLog : "userId"
+    User ||--o{ BusinessMembership : "userId"
+    User |o--o{ Notification : "userId"
+    Business {
+        string id PK
+        string name
+        string category
+        string address
+        string phone
+        string email
+        string currency
+        string timezone
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+    User {
+        string id PK
+        string name
+        string email
+        boolean emailVerified
+        string image
+        enum systemRole
+        datetime createdAt
+        datetime updatedAt
+    }
+    BusinessMembership {
+        string id PK
+        string userId FK
+        string businessId FK
+        enum role
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
+    }
+    Customer {
+        string id PK
+        string businessId FK
+        string name
+        string phone
+        string email
+        string address
+        datetime createdAt
+        datetime updatedAt
+    }
+    Supplier {
+        string id PK
+        string businessId FK
+        string name
+        string phone
+        string email
+        string address
+        datetime createdAt
+        datetime updatedAt
+    }
+    AuditLog {
+        string id PK
+        string businessId FK
+        string userId FK
+        string action
+        string entity
+        string entityId
+        json details
+        string ipAddress
+        datetime createdAt
+    }
+    Notification {
+        string id PK
+        string businessId FK
+        string userId FK
+        enum type
+        string title
+        string message
+        boolean isRead
+        datetime createdAt
+    }

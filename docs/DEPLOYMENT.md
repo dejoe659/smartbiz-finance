@@ -38,16 +38,10 @@ For future schema changes: edit the schema, run `npx prisma migrate dev --name w
 3. Vercel builds automatically (`prisma generate`, type check, `next build`). A failed build leaves the previous version live.
 4. Open the live site and check sign in, the dashboard and one transaction.
 
-## Demo data and accounts
-The live database contains a demo business, "Mama Ngozi Provisions", with three demo logins (`demo.owner@example.com`, `demo.accountant@example.com`, `demo.cashier@example.com`) that share a password which was shown in the project chat. **Treat that password as public.** The seeder is `src/server/seed/demo.ts` (idempotent).
+## Demo data
+A demo business ("Mama Ngozi Provisions") and three demo logins were used during development. They were **deleted from the live database on 21 December 2026**; only real businesses remain. The seeder is `src/server/seed/demo.ts` (idempotent) if a demo is wanted again, for example on a separate Neon branch. Never seed demo data into a database that holds real businesses, and never leave a demo password in use.
 
-Before real customers use the system, remove the demo data. The table names and delete cascades in the statements below were checked against the live database (deleting the business removes its data; deleting a user removes their sessions, login and membership and blanks their name in old audit rows), but the statements themselves have **not been run**. Take a Neon branch or snapshot first and review what they delete:
-```sql
-DELETE FROM "Business" WHERE id = 'demo_biz';          -- cascades to its transactions, invoices, statements, etc.
-DELETE FROM "user" WHERE email IN
-  ('demo.owner@example.com','demo.accountant@example.com','demo.cashier@example.com');
-```
-Also remove the `SEED_TOKEN` variable from Vercel if it is still present.
+If a `SEED_TOKEN` variable is still set in Vercel it is no longer used; remove it.
 
 ## Backups
 Neon keeps point-in-time history for restores on its plan's retention window. Download the CSV exports (Reports) regularly as an independent copy of the ledger.

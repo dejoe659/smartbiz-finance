@@ -41,6 +41,28 @@ for m, fields in models.items():
     mm.append("    }")
 open("docs/diagrams/erd.mmd", "w").write("\n".join(mm) + "\n")
 
+# Smaller diagrams that stay readable on a page (the full ERD is for zooming).
+GROUPS = {
+    "erd-people": ["Business", "User", "BusinessMembership", "Customer", "Supplier", "AuditLog", "Notification"],
+    "erd-ledger": ["Business", "Customer", "Supplier", "Product", "Invoice", "InvoiceItem", "Payment", "Income", "ExpenseCategory", "Expense", "Transaction"],
+    "erd-reconciliation": ["Business", "Transaction", "BankStatementImport", "BankStatementRecord", "Reconciliation", "ReconciliationMatch"],
+}
+for gname, members in GROUPS.items():
+    g = ["erDiagram"]
+    for t, m, opt, fk in sorted(rels):
+        if t in members and m in members:
+            g.append(f'    {t} {"|o" if opt else "||"}--o{{ {m} : "{fk}"')
+    for m in members:
+        g.append(f"    {m} {{")
+        for fname, ftype, attrs in models[m]:
+            b = base(ftype)
+            if b in names:
+                continue
+            key = " PK" if "@id" in attrs else " FK" if (m, fname) in fkset else ""
+            g.append(f"        {types.get(b, 'enum' if b in enums else b.lower())} {fname}{key}")
+        g.append("    }")
+    open(f"docs/diagrams/{gname}.mmd", "w").write("\n".join(g) + "\n")
+
 out = ["# Data dictionary", "",
        "Generated from `prisma/schema.prisma` by `scripts/gen-docs.py`. Money columns are `Decimal(14,2)` (naira, two decimal places). Ids are `cuid` strings. Times are stored in UTC and shown in Africa/Lagos.", ""]
 for m, fields in models.items():
