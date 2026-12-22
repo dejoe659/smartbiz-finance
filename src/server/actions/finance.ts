@@ -8,6 +8,7 @@ import { ActionError, toResult } from "@/server/action-utils";
 import { round2 } from "@/lib/invoice";
 import { parseLagosDate } from "@/validations/transaction";
 import { incomeSchema, expenseSchema, categorySchema, type IncomeInput, type ExpenseInput } from "@/validations/finance";
+import { resolveBankAccountId } from "@/server/services/bank-accounts";
 import type { ActionResult } from "@/server/actions/auth";
 
 function checkDate(s: string) {
@@ -34,13 +35,14 @@ export async function recordIncomeAction(input: IncomeInput): Promise<ActionResu
         const c = await tx.customer.findFirst({ where: { id: d.customerId, businessId: ctx.businessId }, select: { id: true } });
         if (!c) throw new ActionError("Customer not found.");
       }
+      const bankAccountId = await resolveBankAccountId(tx, ctx.businessId, d.bankAccountId, d.channel);
       const income = await tx.income.create({
         data: { businessId: ctx.businessId, customerId: d.customerId || null, category: d.category, amount, receivedAt: date, description: d.description || null },
       });
       return tx.transaction.create({
         data: {
           businessId: ctx.businessId, type: "INCOME", reference, amount, channel: d.channel, status: "SUCCESSFUL",
-          description: d.description || d.category, transactionDate: date, incomeId: income.id, recordedById: ctx.user.id,
+          description: d.description || d.category, transactionDate: date, incomeId: income.id, recordedById: ctx.user.id, bankAccountId,
         },
       });
     });
@@ -69,13 +71,14 @@ export async function recordExpenseAction(input: ExpenseInput): Promise<ActionRe
         const s = await tx.supplier.findFirst({ where: { id: d.supplierId, businessId: ctx.businessId }, select: { id: true } });
         if (!s) throw new ActionError("Supplier not found.");
       }
+      const bankAccountId = await resolveBankAccountId(tx, ctx.businessId, d.bankAccountId, d.channel);
       const expense = await tx.expense.create({
         data: { businessId: ctx.businessId, categoryId: cat.id, supplierId: d.supplierId || null, amount, channel: d.channel, spentAt: date, description: d.description || null },
       });
       return tx.transaction.create({
         data: {
           businessId: ctx.businessId, type: "EXPENSE", reference, amount, channel: d.channel, status: "SUCCESSFUL",
-          description: d.description || cat.name, transactionDate: date, expenseId: expense.id, recordedById: ctx.user.id,
+          description: d.description || cat.name, transactionDate: date, expenseId: expense.id, recordedById: ctx.user.id, bankAccountId,
         },
       });
     });

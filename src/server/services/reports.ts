@@ -76,7 +76,7 @@ export async function getTransactionsForExport(businessId: string, range: Range,
   const rows = await prisma.transaction.findMany({
     where: { businessId, transactionDate: { gte: range.from, lte: range.to }, ...(reconOnly ? { type: "INCOME" as const, status: "SUCCESSFUL" as const, channel: { not: "CASH" as const } } : {}) },
     orderBy: { transactionDate: "asc" }, take: 10000,
-    select: { transactionDate: true, reference: true, type: true, channel: true, status: true, reconStatus: true, amount: true, description: true, voidReason: true },
+    select: { transactionDate: true, reference: true, type: true, channel: true, status: true, reconStatus: true, amount: true, description: true, voidReason: true, bankAccount: { select: { bankName: true, nickname: true } } },
   });
   return rows.map((t) => ({ ...t, amount: num(t.amount) }));
 }

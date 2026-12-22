@@ -5,6 +5,7 @@ import { can } from "@/lib/permissions";
 import { getTransactionDetail } from "@/server/services/transactions";
 import { formatNaira, formatDate, formatDateTime } from "@/lib/format";
 import { channelLabel } from "@/validations/transaction";
+import { bankAccountLabel } from "@/validations/bank-account";
 import { StatusBadge, ReconBadge } from "@/components/transactions/badges";
 import { TransactionActions } from "@/components/transactions/void-panel";
 
@@ -23,6 +24,7 @@ export default async function TransactionDetailPage({ params }: { params: Promis
     ["Type", t.type === "INCOME" ? "Income" : "Expense"],
     ["Amount", <span key="a" className="font-semibold">{formatNaira(Number(t.amount))}</span>],
     ["Channel", channelLabel[t.channel]],
+    ["Bank account", t.bankAccount ? bankAccountLabel(t.bankAccount) : "-"],
     ["Date", formatDate(t.transactionDate)],
     ["Status", <StatusBadge key="s" status={t.status} />],
     ["Reconciliation", t.type === "INCOME" && t.channel !== "CASH" ? <ReconBadge key="c" status={t.reconStatus} /> : "Not applicable"],

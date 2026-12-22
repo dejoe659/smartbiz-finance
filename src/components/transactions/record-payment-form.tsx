@@ -7,16 +7,18 @@ import { recordPaymentAction } from "@/server/actions/transactions";
 import { recordPaymentSchema, CHANNELS, channelLabel, type RecordPaymentInput } from "@/validations/transaction";
 import { formatNaira } from "@/lib/format";
 import { Field, inputClass, buttonClass } from "@/components/auth/auth-shell";
+import { AccountSelect, type AccountOption } from "@/components/bank-accounts/account-select";
 
 type Props = {
   defaultInvoiceId?: string;
   customers: { id: string; name: string }[];
   invoices: { id: string; label: string; balance: number }[];
+  bankAccounts: AccountOption[];
 };
 
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
 
-export function RecordPaymentForm({ customers, invoices, defaultInvoiceId }: Props) {
+export function RecordPaymentForm({ customers, invoices, defaultInvoiceId, bankAccounts }: Props) {
   const preset = invoices.find((i) => i.id === defaultInvoiceId);
   const router = useRouter();
   const [error, setError] = useState("");
@@ -26,10 +28,11 @@ export function RecordPaymentForm({ customers, invoices, defaultInvoiceId }: Pro
   });
   const invoiceId = useWatch({ control, name: "invoiceId" });
   const invoice = invoices.find((i) => i.id === invoiceId);
+  const channel = useWatch({ control, name: "channel" });
 
   async function onSubmit(v: RecordPaymentInput) {
     setError("");
-    const res = await recordPaymentAction({ ...v, invoiceId: v.invoiceId || undefined, customerId: invoice ? undefined : v.customerId || undefined });
+    const res = await recordPaymentAction({ ...v, invoiceId: v.invoiceId || undefined, bankAccountId: v.bankAccountId || undefined, customerId: invoice ? undefined : v.customerId || undefined });
     if (!res.ok) return setError(res.error);
     router.push(res.id ? `/dashboard/transactions/${res.id}` : "/dashboard/transactions");
     router.refresh();
@@ -61,6 +64,7 @@ export function RecordPaymentForm({ customers, invoices, defaultInvoiceId }: Pro
         <Field label="Payment channel" error={errors.channel?.message}>
           <select className={inputClass} {...register("channel")}>{CHANNELS.map((c) => <option key={c} value={c}>{channelLabel[c]}</option>)}</select>
         </Field>
+        <AccountSelect accounts={bankAccounts} channel={channel} reg={register("bankAccountId")} label="Received into (optional)" />
         <Field label="Date" error={errors.transactionDate?.message}><input type="date" className={inputClass} {...register("transactionDate")} /></Field>
         <Field label="Status" error={errors.status?.message}>
           <select className={inputClass} {...register("status")}>

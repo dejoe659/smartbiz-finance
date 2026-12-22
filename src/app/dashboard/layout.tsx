@@ -22,6 +22,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/dashboard/notifications", label: "Notifications", icon: "notifications" as const, badge: unread },
     ...(can(role, "reports:view") ? [{ href: "/dashboard/audit", label: "Audit trail", icon: "audit" as const }] : []),
     ...(can(role, "members:manage") ? [{ href: "/dashboard/team", label: "Team", icon: "team" as const }] : []),
+    ...(can(role, "business:manage") ? [{ href: "/dashboard/bank-accounts", label: "Bank accounts", icon: "bank" as const }] : []),
     ...(can(role, "business:manage") ? [{ href: "/dashboard/settings", label: "Settings", icon: "settings" as const }] : []),
     { href: "/dashboard/account", label: "My account", icon: "account" as const },
   ];

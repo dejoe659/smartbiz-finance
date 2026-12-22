@@ -24,8 +24,8 @@ export async function GET(req: Request) {
   if (type === "transactions" || type === "reconciliation") {
     const rows = await getTransactionsForExport(ctx.businessId, range, type === "reconciliation");
     csv = type === "transactions"
-      ? toCsv(["Date", "Reference", "Type", "Channel", "Status", "Reconciliation", "Amount (NGN)", "Description", "Void reason"], rows.map((t) => [day(t.transactionDate), t.reference, t.type, t.channel, t.status, t.reconStatus, t.amount.toFixed(2), t.description, t.voidReason]))
-      : toCsv(["Date", "Reference", "Channel", "Reconciliation status", "Amount (NGN)", "Description"], rows.map((t) => [day(t.transactionDate), t.reference, t.channel, t.reconStatus, t.amount.toFixed(2), t.description]));
+      ? toCsv(["Date", "Reference", "Type", "Channel", "Bank account", "Status", "Reconciliation", "Amount (NGN)", "Description", "Void reason"], rows.map((t) => [day(t.transactionDate), t.reference, t.type, t.channel, t.bankAccount ? t.bankAccount.nickname || t.bankAccount.bankName : "", t.status, t.reconStatus, t.amount.toFixed(2), t.description, t.voidReason]))
+      : toCsv(["Date", "Reference", "Channel", "Bank account", "Reconciliation status", "Amount (NGN)", "Description"], rows.map((t) => [day(t.transactionDate), t.reference, t.channel, t.bankAccount ? t.bankAccount.nickname || t.bankAccount.bankName : "", t.reconStatus, t.amount.toFixed(2), t.description]));
   } else if (type === "profit-loss") {
     const s = await getReportSummary(ctx.businessId, range);
     csv = toCsv(["Section", "Item", "Entries", "Amount (NGN)"], [

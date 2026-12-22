@@ -4,6 +4,7 @@ import { can } from "@/lib/permissions";
 import { getReconciliationOverview } from "@/server/services/reconciliation";
 import { formatNaira, formatDate, formatDateTime } from "@/lib/format";
 import { channelLabel } from "@/validations/transaction";
+import { getBankAccountOptions } from "@/server/services/bank-accounts";
 import { ImportForm, RerunButton, MatchActions, ManualMatch } from "@/components/reconciliation/controls";
 
 export const metadata = { title: "Reconciliation | SmartBiz Finance" };
@@ -20,7 +21,7 @@ const Kpi = ({ label, value, hint, tone = "" }: { label: string; value: string |
 export default async function ReconciliationPage() {
   const { business, role, businessId } = await requireBusinessContext("reconciliation:run");
   const canApprove = can(role, "reconciliation:approve");
-  const o = await getReconciliationOverview(businessId);
+  const [o, bankAccounts] = await Promise.all([getReconciliationOverview(businessId), getBankAccountOptions(businessId)]);
   const k = o.kpis;
 
   return (
@@ -43,7 +44,7 @@ export default async function ReconciliationPage() {
         <Kpi label="Statement rows unmatched" value={k.unmatchedStatement} hint={`${k.statementRows} rows imported · ${k.runs} runs`} tone="text-amber-700" />
       </div>
 
-      <ImportForm sampleHref={business.id === "demo_biz" ? "/sample-bank-statement.csv" : undefined} />
+      <ImportForm sampleHref={business.id === "demo_biz" ? "/sample-bank-statement.csv" : undefined} accounts={bankAccounts} />
 
       <section className={card}>
         <h2 className="font-semibold text-navy">Review queue ({o.review.length}{k.pendingReview > o.review.length ? ` of ${k.pendingReview}` : ""})</h2>

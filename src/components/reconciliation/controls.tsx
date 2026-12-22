@@ -4,10 +4,12 @@ import { useRouter } from "next/navigation";
 import { importStatementAction, rerunReconciliationAction, decideMatchAction, manualMatchAction } from "@/server/actions/reconciliation";
 import { inputClass } from "@/components/auth/auth-shell";
 import { formatNaira, formatDate } from "@/lib/format";
+import { bankAccountLabel } from "@/validations/bank-account";
+import type { AccountOption } from "@/components/bank-accounts/account-select";
 
 type R = { ok: boolean; error?: string; message?: string };
 
-export function ImportForm({ sampleHref }: { sampleHref?: string }) {
+export function ImportForm({ sampleHref, accounts = [] }: { sampleHref?: string; accounts?: AccountOption[] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -32,7 +34,14 @@ export function ImportForm({ sampleHref }: { sampleHref?: string }) {
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         <input type="file" name="file" accept=".csv,text/csv" required className={inputClass} />
-        <input name="bankName" placeholder="Bank name (optional)" maxLength={60} className={inputClass} />
+        {accounts.length > 0 ? (
+          <select name="bankAccountId" className={inputClass} defaultValue="">
+            <option value="">Which account is this statement for? (optional)</option>
+            {accounts.map((a) => <option key={a.id} value={a.id}>{bankAccountLabel(a)}</option>)}
+          </select>
+        ) : (
+          <input name="bankName" placeholder="Bank name (optional)" maxLength={60} className={inputClass} />
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button disabled={pending} className="rounded-lg bg-electric px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60">

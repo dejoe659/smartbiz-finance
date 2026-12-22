@@ -23,6 +23,9 @@ enum PaymentChannel {
   POS
   USSD
   ONLINE
+  MOBILE_MONEY
+  CHEQUE
+  QR_CODE
   OTHER
 }
 enum TransactionStatus {
@@ -159,6 +162,7 @@ model Business {
   expenses    Expense[]
   expenseCategories ExpenseCategory[]
   imports     BankStatementImport[]
+  bankAccounts BankAccount[]
   records     BankStatementRecord[]
   reconciliations Reconciliation[]
   notifications Notification[]
@@ -310,9 +314,11 @@ model Transaction {
   voidedAt   DateTime?
   voidReason String?
   recordedById String?
+  bankAccountId String?
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
   business   Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  bankAccount BankAccount?     @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
   payment    Payment?          @relation(fields: [paymentId], references: [id], onDelete: SetNull)
   income     Income?           @relation(fields: [incomeId], references: [id], onDelete: SetNull)
   expense    Expense?          @relation(fields: [expenseId], references: [id], onDelete: SetNull)
@@ -321,6 +327,7 @@ model Transaction {
   @@unique([businessId, reference])
   @@index([businessId, transactionDate])
   @@index([businessId, reconStatus])
+  @@index([businessId, bankAccountId])
 }
 
 model Income {
@@ -380,8 +387,10 @@ model BankStatementImport {
   status     ImportStatus @default(PROCESSING)
   rowCount   Int          @default(0)
   importedById String?
+  bankAccountId String?
   createdAt  DateTime     @default(now())
   business   Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  bankAccount BankAccount? @relation(fields: [bankAccountId], references: [id], onDelete: SetNull)
   records    BankStatementRecord[]
   reconciliations Reconciliation[]
 
@@ -478,4 +487,23 @@ model AuditLog {
 
   @@index([businessId, createdAt])
   @@index([userId])
+}
+
+/// A bank account the business receives or pays money through. Entered by the owner; there is no live bank connection.
+model BankAccount {
+  id            String   @id @default(cuid())
+  businessId    String
+  bankName      String
+  accountName   String
+  accountNumber String
+  nickname      String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  business      Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+  imports       BankStatementImport[]
+
+  @@unique([businessId, bankName, accountNumber])
+  @@index([businessId])
 }

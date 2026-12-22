@@ -1,12 +1,13 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { recordIncomeAction, recordExpenseAction, addExpenseCategoryAction } from "@/server/actions/finance";
 import { incomeSchema, expenseSchema, INCOME_CATEGORIES, type IncomeInput, type ExpenseInput } from "@/validations/finance";
 import { CHANNELS, channelLabel } from "@/validations/transaction";
 import { Field, inputClass, buttonClass } from "@/components/auth/auth-shell";
+import { AccountSelect, type AccountOption } from "@/components/bank-accounts/account-select";
 
 type Opt = { id: string; name: string };
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
@@ -14,15 +15,16 @@ const ChannelSelect = ({ reg }: { reg: object }) => (
   <select className={inputClass} {...reg}>{CHANNELS.map((c) => <option key={c} value={c}>{channelLabel[c]}</option>)}</select>
 );
 
-export function IncomeForm({ customers }: { customers: Opt[] }) {
+export function IncomeForm({ customers, bankAccounts }: { customers: Opt[]; bankAccounts: AccountOption[] }) {
   const router = useRouter();
   const [error, setError] = useState("");
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<IncomeInput>({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<IncomeInput>({
     resolver: zodResolver(incomeSchema), defaultValues: { category: "Sales", channel: "CASH", date: today() },
   });
+  const channel = useWatch({ control, name: "channel" });
   async function onSubmit(v: IncomeInput) {
     setError("");
-    const res = await recordIncomeAction({ ...v, customerId: v.customerId || undefined });
+    const res = await recordIncomeAction({ ...v, customerId: v.customerId || undefined, bankAccountId: v.bankAccountId || undefined });
     if (!res.ok) return setError(res.error);
     router.push("/dashboard/income");
     router.refresh();
@@ -38,6 +40,7 @@ export function IncomeForm({ customers }: { customers: Opt[] }) {
         </Field>
         <Field label="Amount (₦)" error={errors.amount?.message}><input type="number" step="0.01" min="0" inputMode="decimal" className={inputClass} {...register("amount", { valueAsNumber: true })} /></Field>
         <Field label="Received by" error={errors.channel?.message}><ChannelSelect reg={register("channel")} /></Field>
+        <AccountSelect accounts={bankAccounts} channel={channel} reg={register("bankAccountId")} label="Received into (optional)" />
         <Field label="Date" error={errors.date?.message}><input type="date" className={inputClass} {...register("date")} /></Field>
         <Field label="Reference (blank to generate)" error={errors.reference?.message}><input className={inputClass} {...register("reference")} /></Field>
       </div>
@@ -48,15 +51,16 @@ export function IncomeForm({ customers }: { customers: Opt[] }) {
   );
 }
 
-export function ExpenseForm({ categories, suppliers }: { categories: Opt[]; suppliers: Opt[] }) {
+export function ExpenseForm({ categories, suppliers, bankAccounts }: { categories: Opt[]; suppliers: Opt[]; bankAccounts: AccountOption[] }) {
   const router = useRouter();
   const [error, setError] = useState("");
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<ExpenseInput>({
+  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm<ExpenseInput>({
     resolver: zodResolver(expenseSchema), defaultValues: { channel: "CASH", date: today() },
   });
+  const channel = useWatch({ control, name: "channel" });
   async function onSubmit(v: ExpenseInput) {
     setError("");
-    const res = await recordExpenseAction({ ...v, supplierId: v.supplierId || undefined });
+    const res = await recordExpenseAction({ ...v, supplierId: v.supplierId || undefined, bankAccountId: v.bankAccountId || undefined });
     if (!res.ok) return setError(res.error);
     router.push("/dashboard/expenses");
     router.refresh();
@@ -72,6 +76,7 @@ export function ExpenseForm({ categories, suppliers }: { categories: Opt[]; supp
         </Field>
         <Field label="Amount (₦)" error={errors.amount?.message}><input type="number" step="0.01" min="0" inputMode="decimal" className={inputClass} {...register("amount", { valueAsNumber: true })} /></Field>
         <Field label="Paid by" error={errors.channel?.message}><ChannelSelect reg={register("channel")} /></Field>
+        <AccountSelect accounts={bankAccounts} channel={channel} reg={register("bankAccountId")} label="Paid from (optional)" />
         <Field label="Date" error={errors.date?.message}><input type="date" className={inputClass} {...register("date")} /></Field>
         <Field label="Reference (blank to generate)" error={errors.reference?.message}><input className={inputClass} {...register("reference")} /></Field>
       </div>

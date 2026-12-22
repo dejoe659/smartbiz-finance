@@ -26,7 +26,7 @@ const ledgerSelect = {
   payment: { select: { payerName: true, customer: { select: { name: true } } } },
 } as const;
 
-export async function importStatement(opts: { businessId: string; userId: string; fileName: string; bankName: string | null; text: string }) {
+export async function importStatement(opts: { businessId: string; userId: string; fileName: string; bankName: string | null; bankAccountId?: string | null; text: string }) {
   const parsed = parseStatement(opts.text);
   if (parsed.fatal) throw new ActionError(parsed.fatal);
   if (parsed.rows.length === 0) throw new ActionError("No credit rows were found in this file.");
@@ -41,7 +41,7 @@ export async function importStatement(opts: { businessId: string; userId: string
 
   return prisma.$transaction(async (tx) => {
     const imp = await tx.bankStatementImport.create({
-      data: { businessId: opts.businessId, fileName: opts.fileName, bankName: opts.bankName, status: "PROCESSING", importedById: opts.userId },
+      data: { businessId: opts.businessId, fileName: opts.fileName, bankName: opts.bankName, bankAccountId: opts.bankAccountId ?? null, status: "PROCESSING", importedById: opts.userId },
     });
     const created = await tx.bankStatementRecord.createMany({
       data: records.map(({ r, occurrence, rowHash }) => ({
@@ -58,11 +58,38 @@ export async function importStatement(opts: { businessId: string; userId: string
   }, { timeout: 60000, maxWait: 10000 });
 }
 
+/**
+ * Matches statement rows to ledger entries. A row from a statement tagged with a bank account is only compared with payments
+ * recorded against that account or against no account; rows with no account are compared with everything left over.
+ * With no accounts in use this is exactly one assignMatches call.
+ */
+function assignByAccount(
+  rows: { row: StatementRow; accountId: string | null }[],
+  entries: { entry: LedgerEntry; accountId: string | null }[],
+  rejected: Set<string>,
+) {
+  const used = new Set<string>();
+  const matches: ReturnType<typeof assignMatches>["matches"] = [];
+  const unmatchedRecordIds: string[] = [];
+  const accountIds = [...new Set(rows.map((r) => r.accountId).filter((a): a is string => !!a))];
+  for (const group of [...accountIds, null]) {
+    const groupRows = rows.filter((r) => r.accountId === group).map((r) => r.row);
+    if (groupRows.length === 0) continue;
+    const pool = entries.filter((e) => !used.has(e.entry.id) && (group === null || e.accountId === null || e.accountId === group)).map((e) => e.entry);
+    const res = assignMatches(groupRows, pool, rejected);
+    for (const m of res.matches) used.add(m.transactionId);
+    matches.push(...res.matches);
+    unmatchedRecordIds.push(...res.unmatchedRecordIds);
+  }
+  const unmatchedLedgerIds = entries.map((e) => e.entry.id).filter((id) => !used.has(id));
+  return { matches, unmatchedRecordIds, unmatchedLedgerIds };
+}
+
 export async function reconcile(opts: { businessId: string; userId: string; importId?: string | null; notes?: string }) {
   const { businessId } = opts;
   const [recs, ledgerRows, rejectedRows] = await Promise.all([
-    prisma.bankStatementRecord.findMany({ where: { businessId, status: "UNMATCHED" }, take: 5000 }),
-    prisma.transaction.findMany({ where: { ...eligibleWhere(businessId), reconStatus: "UNMATCHED" }, select: ledgerSelect, take: 5000 }),
+    prisma.bankStatementRecord.findMany({ where: { businessId, status: "UNMATCHED" }, include: { import: { select: { bankAccountId: true } } }, take: 5000 }),
+    prisma.transaction.findMany({ where: { ...eligibleWhere(businessId), reconStatus: "UNMATCHED" }, select: { ...ledgerSelect, bankAccountId: true }, take: 5000 }),
     prisma.reconciliationMatch.findMany({
       where: { reconciliation: { businessId }, status: "UNMATCHED", transactionId: { not: null } },
       select: { recordId: true, transactionId: true },
@@ -73,7 +100,11 @@ export async function reconcile(opts: { businessId: string; userId: string; impo
   }));
   const ledger = ledgerRows.map(toLedger);
   const rejected = new Set<string>(rejectedRows.map((m: { recordId: string; transactionId: string | null }) => `${m.recordId}|${m.transactionId}`));
-  const result = assignMatches(records, ledger, rejected);
+  const result = assignByAccount(
+    records.map((r, i) => ({ row: r, accountId: recs[i].import?.bankAccountId ?? null })),
+    ledger.map((l, i) => ({ entry: l, accountId: ledgerRows[i].bankAccountId ?? null })),
+    rejected,
+  );
   const dupes = findLedgerDuplicates(ledger);
   const dupIds = result.unmatchedLedgerIds.filter((id) => dupes.has(id));
 

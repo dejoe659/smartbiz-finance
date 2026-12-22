@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/db";
 import { requireActionContext } from "@/server/session";
 import { logAudit } from "@/server/audit";
 import { ActionError, toResult } from "@/server/action-utils";
@@ -17,9 +18,17 @@ export async function importStatementAction(formData: FormData): Promise<WithMes
     if (!(file instanceof File) || file.size === 0) throw new ActionError("Choose a CSV file to upload.");
     if (!file.name.toLowerCase().endsWith(".csv")) throw new ActionError("Only .csv files are supported.");
     if (file.size > MAX_BYTES) throw new ActionError("The file is too large. Split it into smaller statements (under 900 KB).");
-    const bankName = String(formData.get("bankName") ?? "").trim().slice(0, 60) || null;
+    let bankName = String(formData.get("bankName") ?? "").trim().slice(0, 60) || null;
+    const accountId = String(formData.get("bankAccountId") ?? "");
+    let bankAccountId: string | null = null;
+    if (accountId) {
+      const acct = await prisma.bankAccount.findFirst({ where: { id: accountId, businessId: ctx.businessId }, select: { id: true, bankName: true } });
+      if (!acct) throw new ActionError("Bank account not found.");
+      bankAccountId = acct.id;
+      bankName = acct.bankName;
+    }
 
-    const imp = await importStatement({ businessId: ctx.businessId, userId: ctx.user.id, fileName: file.name.slice(0, 120), bankName, text: await file.text() });
+    const imp = await importStatement({ businessId: ctx.businessId, userId: ctx.user.id, fileName: file.name.slice(0, 120), bankName, bankAccountId, text: await file.text() });
     await logAudit({
       businessId: ctx.businessId, userId: ctx.user.id, action: "STATEMENT_IMPORTED", entity: "BankStatementImport", entityId: imp.importId,
       details: { fileName: file.name, inserted: imp.inserted, alreadyImported: imp.alreadyImported, duplicatesInFile: imp.duplicatesInFile, skippedDebits: imp.skippedDebits, rowErrors: imp.errors.length },

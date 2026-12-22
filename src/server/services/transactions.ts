@@ -89,6 +89,7 @@ export async function getTransactionDetail(businessId: string, id: string, onlyU
       payment: { include: { customer: { select: { name: true } }, invoice: { select: { id: true, invoiceNumber: true, total: true, amountPaid: true } } } },
       income: { include: { customer: { select: { name: true } } } },
       expense: { include: { category: { select: { name: true } }, supplier: { select: { name: true } } } },
+      bankAccount: { select: { bankName: true, nickname: true, accountNumber: true, isActive: true } },
     },
   });
   if (!t) return null;

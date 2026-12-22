@@ -8,6 +8,7 @@ import { ActionError, toResult } from "@/server/action-utils";
 import { computeInvoiceStatus, round2 } from "@/lib/invoice";
 import { formatNaira } from "@/lib/format";
 import { recordPaymentSchema, voidSchema, parseLagosDate, type RecordPaymentInput } from "@/validations/transaction";
+import { resolveBankAccountId } from "@/server/services/bank-accounts";
 import type { ActionResult } from "@/server/actions/auth";
 
 function generateReference(date: Date) {
@@ -45,6 +46,7 @@ export async function recordPaymentAction(input: RecordPaymentInput): Promise<Ac
         if (!c) throw new ActionError("Customer not found.");
       }
 
+      const bankAccountId = await resolveBankAccountId(tx, ctx.businessId, d.bankAccountId, d.channel);
       const description = d.description || (invoice ? `Payment for ${invoice.invoiceNumber}` : "Customer payment");
       const payment = await tx.payment.create({
         data: {
@@ -55,7 +57,7 @@ export async function recordPaymentAction(input: RecordPaymentInput): Promise<Ac
       const transaction = await tx.transaction.create({
         data: {
           businessId: ctx.businessId, type: "INCOME", reference, amount, channel: d.channel, status: d.status,
-          description, transactionDate: date, paymentId: payment.id, recordedById: ctx.user.id,
+          description, transactionDate: date, paymentId: payment.id, recordedById: ctx.user.id, bankAccountId,
         },
       });
       if (invoice && d.status === "SUCCESSFUL") {
@@ -67,7 +69,7 @@ export async function recordPaymentAction(input: RecordPaymentInput): Promise<Ac
 
     await logAudit({
       businessId: ctx.businessId, userId: ctx.user.id, action: "TRANSACTION_CREATED", entity: "Transaction", entityId: created.id,
-      details: { reference, amount, channel: d.channel, status: d.status, invoiceId: d.invoiceId || null },
+      details: { reference, amount, channel: d.channel, status: d.status, invoiceId: d.invoiceId || null, bankAccountId: created.bankAccountId },
     });
     revalidatePath("/dashboard", "layout");
     return { ok: true, id: created.id };

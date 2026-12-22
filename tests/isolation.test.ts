@@ -8,7 +8,7 @@ import { join } from "node:path";
  * This is a code check, not a penetration test: it catches a forgotten businessId, nothing more.
  */
 const ROOTS = ["src/server", "src/app"];
-const SCOPED_MODELS = ["customer", "supplier", "product", "invoice", "invoiceItem", "payment", "transaction", "income", "expenseCategory", "expense", "bankStatementImport", "bankStatementRecord", "reconciliation", "reconciliationMatch", "notification", "auditLog"];
+const SCOPED_MODELS = ["customer", "supplier", "product", "invoice", "invoiceItem", "payment", "transaction", "income", "expenseCategory", "expense", "bankStatementImport", "bankStatementRecord", "reconciliation", "reconciliationMatch", "notification", "auditLog", "bankAccount"];
 const OPS = ["findFirst", "findMany", "findUnique", "update", "updateMany", "delete", "deleteMany", "count", "aggregate", "groupBy", "create", "createMany"];
 
 // "file:model.op" entries that are safe because the id was already loaded through a businessId-scoped query in the same function.
@@ -20,6 +20,7 @@ const ALLOW = new Set<string>([
   "src/server/actions/transactions.ts:transaction.update",
   "src/server/actions/transactions.ts:payment.update",
   "src/server/actions/transactions.ts:invoice.update",
+  "src/server/actions/bank-accounts.ts:bankAccount.update", // after findFirst({ id, businessId })
   // Audit rows carry the businessId in the `input` object passed to create().
   "src/server/audit.ts:auditLog.create",
   // Reconciliation: rows created or loaded with businessId earlier in the same DB transaction (import, run, match, record, ledger entry).
