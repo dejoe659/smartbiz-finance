@@ -2,7 +2,7 @@
 
 Run the automated checks with `npm test` (Vitest). CI runs lint, the type check and these tests on every push.
 
-## What is tested automatically (45 tests)
+## What is tested automatically (52 tests)
 
 | Area | What the tests prove |
 | --- | --- |
@@ -12,6 +12,7 @@ Run the automated checks with `npm test` (Vitest). CI runs lint, the type check 
 | Role permissions | Cashier cannot reach income, expenses, reconciliation, reports, voiding, team or settings; accountant cannot manage the business or team; owner has everything. |
 | Money rules | Zero, negative, over-precise, absurd and NaN amounts are rejected; invoices need valid items and a permitted VAT rate; invoice status follows payments and due date; rounding is to the kobo. |
 | Input validation | Nigerian phone formats, password change rules, registration password length. |
+| Bank accounts and channels | Account numbers must be exactly 10 digits; only the last four digits are shown in lists; the new channels (mobile money, cheque, QR code) are accepted and labelled; the matching engine is unchanged. |
 | Tenant isolation (static) | Every Prisma query on business data in `src/server` and `src/app` mentions `businessId`, or is on a short allow-list of queries that act on a record already loaded through a scoped query. A deliberate removal of `businessId` was confirmed to make the test fail. |
 
 ## Security measures in the code
@@ -33,4 +34,5 @@ Run the automated checks with `npm test` (Vitest). CI runs lint, the type check 
 - **No Content-Security-Policy header.** A strict one needs nonce handling that has not been set up.
 - **Rate limiting covers sign-in only.** Other endpoints rely on authentication.
 - **Password reset by email is configured but not tested end to end.** It uses Resend's test sender, which only delivers to the Resend account owner, so it cannot reach employees until a domain is verified. Owners can reset an employee's password from the Team page.
+- **Bank accounts are not clicked through in a browser.** The validation, masking and engine behaviour are unit-tested, but the account-aware matching (`assignByAccount`) and the signed-in screens were not exercised against real data. Account numbers are stored in plain text in the database and shown in full only to the owner on the Bank accounts page.
 - Figures are management figures, not audited accounts.

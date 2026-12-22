@@ -10,7 +10,8 @@ Record payments, income, expenses and invoices; import a bank statement CSV and 
 
 ## Features
 - **Reconciliation:** CSV import, scored matching, review queue (approve, reject, dispute), manual matching, duplicates, history.
-- **Payments and transactions:** by channel, status, search, filters, void with audit trail.
+- **Payments and transactions:** by channel (including mobile money, cheque and QR code), status, search, filters, void with audit trail.
+- **Bank accounts:** the owner adds as many accounts as needed; payments, income, expenses and statement uploads can be tagged with one. Entered by hand, no live bank link.
 - **Income and expenses**, **customers and suppliers**, **invoices** with VAT, overdue tracking and a printable view.
 - **Dashboard and reports:** profit and loss, receivables aging, channel breakdown, CSV export, print.
 - **Roles:** Owner, Accountant, Cashier, each limited server-side; each business sees only its own data.

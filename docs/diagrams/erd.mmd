@@ -1,8 +1,11 @@
 erDiagram
+    BankAccount |o--o{ BankStatementImport : "bankAccountId"
+    BankAccount |o--o{ Transaction : "bankAccountId"
     BankStatementImport ||--o{ BankStatementRecord : "importId"
     BankStatementImport |o--o{ Reconciliation : "importId"
     BankStatementRecord ||--o{ ReconciliationMatch : "recordId"
     Business |o--o{ AuditLog : "businessId"
+    Business ||--o{ BankAccount : "businessId"
     Business ||--o{ BankStatementImport : "businessId"
     Business ||--o{ BankStatementRecord : "businessId"
     Business ||--o{ BusinessMembership : "businessId"
@@ -188,6 +191,7 @@ erDiagram
         datetime voidedAt
         string voidReason
         string recordedById
+        string bankAccountId FK
         datetime createdAt
         datetime updatedAt
     }
@@ -229,6 +233,7 @@ erDiagram
         enum status
         int rowCount
         string importedById
+        string bankAccountId FK
         datetime createdAt
     }
     BankStatementRecord {
@@ -289,4 +294,15 @@ erDiagram
         json details
         string ipAddress
         datetime createdAt
+    }
+    BankAccount {
+        string id PK
+        string businessId FK
+        string bankName
+        string accountName
+        string accountNumber
+        string nickname
+        boolean isActive
+        datetime createdAt
+        datetime updatedAt
     }

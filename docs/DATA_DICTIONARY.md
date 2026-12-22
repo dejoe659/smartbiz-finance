@@ -200,6 +200,7 @@ Unique together: (businessId, reference)
 | voidedAt | DateTime? | optional |
 | voidReason | String? | optional |
 | recordedById | String? | optional |
+| bankAccountId | String? | foreign key, optional |
 | createdAt | DateTime | default now() |
 | updatedAt | DateTime |  |
 
@@ -257,6 +258,7 @@ Unique together: (businessId, name)
 | status | ImportStatus | default PROCESSING |
 | rowCount | Int | default 0 |
 | importedById | String? | optional |
+| bankAccountId | String? | foreign key, optional |
 | createdAt | DateTime | default now() |
 
 ## BankStatementRecord
@@ -335,11 +337,27 @@ Unique together: (businessId, rowHash)
 | ipAddress | String? | optional |
 | createdAt | DateTime | default now() |
 
+## BankAccount
+
+| Column | Type | Notes |
+| --- | --- | --- |
+| id | String | primary key, default cuid() |
+| businessId | String | foreign key |
+| bankName | String |  |
+| accountName | String |  |
+| accountNumber | String |  |
+| nickname | String? | optional |
+| isActive | Boolean | default true |
+| createdAt | DateTime | default now() |
+| updatedAt | DateTime |  |
+
+Unique together: (businessId, bankName, accountNumber)
+
 ## Enums
 
 - **SystemRole**: USER, SYSTEM_ADMIN
 - **Role**: OWNER, ACCOUNTANT, CASHIER
-- **PaymentChannel**: CASH, BANK_TRANSFER, POS, USSD, ONLINE, OTHER
+- **PaymentChannel**: CASH, BANK_TRANSFER, POS, USSD, ONLINE, MOBILE_MONEY, CHEQUE, QR_CODE, OTHER
 - **TransactionStatus**: SUCCESSFUL, PENDING, FAILED, VOID, REVERSED
 - **TransactionType**: INCOME, EXPENSE
 - **InvoiceStatus**: DRAFT, UNPAID, PARTIALLY_PAID, PAID, OVERDUE, VOID

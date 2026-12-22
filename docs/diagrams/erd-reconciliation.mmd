@@ -38,6 +38,7 @@ erDiagram
         datetime voidedAt
         string voidReason
         string recordedById
+        string bankAccountId FK
         datetime createdAt
         datetime updatedAt
     }
@@ -49,6 +50,7 @@ erDiagram
         enum status
         int rowCount
         string importedById
+        string bankAccountId FK
         datetime createdAt
     }
     BankStatementRecord {

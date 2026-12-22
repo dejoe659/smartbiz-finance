@@ -5,7 +5,7 @@ Live system: https://smartbiz-finance.vercel.app · Source: https://github.com/d
 ## 1. Introduction
 
 ### 1.1 Background
-Small and medium-sized businesses in Nsukka (shops, food vendors, tailors, transport operators, service providers) receive money through several channels: cash, bank transfers, POS terminals, USSD and online payment links. Records are usually kept in notebooks, WhatsApp messages or loose spreadsheets. The bank statement, which is the only independent proof that money arrived, is rarely compared with what the business believes it was paid.
+Small and medium-sized businesses in Nsukka (shops, food vendors, tailors, transport operators, service providers) receive money through several channels: cash, bank transfers, POS terminals, USSD, mobile-money wallets, cheques, QR codes and online payment links. Records are usually kept in notebooks, WhatsApp messages or loose spreadsheets. The bank statement, which is the only independent proof that money arrived, is rarely compared with what the business believes it was paid.
 
 ### 1.2 Problem statement
 - Payments received by transfer or POS are recorded late, wrongly or not at all.
@@ -41,8 +41,9 @@ The system gives small businesses a low-cost way to catch missing, short-paid an
 | Authentication | Register a business and owner account; sign in and out; change password; owner resets an employee's password; password reset by email when an email service is configured. |
 | Users and roles | Owner, Accountant and Cashier roles; owner adds, deactivates and reactivates employees; deactivation ends their sessions. |
 | Business | Edit business name, category, phone, email and address. |
+| Bank accounts | The owner adds any number of bank accounts (bank, 10-digit account number, account name, nickname) and switches them off when unused; they are never deleted. Staff can tag a payment, income or expense with an account, and a statement upload with the account it came from. The list is typed in by the owner: there is no live bank connection. |
 | Dashboard | Revenue, expenses, gross and net profit, outstanding invoices, reconciliation status, monthly trend and recent transactions, all computed from the database. |
-| Payments and transactions | Record payments (optionally against an invoice) by channel and status; search, filter, sort, paginate; confirm pending payments; void with a reason. |
+| Payments and transactions | Record payments (optionally against an invoice) by channel (cash, bank transfer, POS, USSD, online, mobile money, cheque, QR code, other), bank account and status; search, filter, sort, paginate; confirm pending payments; void with a reason. |
 | Reconciliation | Import CSV statements; score and match rows against payments; auto-match only exact matches; review queue with approve, reject, dispute; manual matching; duplicates; history of runs and decisions. |
 | Income and expenses | Record other income and expenses by category; add categories; filter by date and category. |
 | Customers and suppliers | Create, edit, search; show history and amount owed; delete only when no history exists. |
@@ -73,7 +74,7 @@ The application is a single Next.js (App Router) project deployed on Vercel. Pag
 ![Use cases](diagrams/usecases.png)
 
 ### 3.4 Entity relationship diagram
-The database has 22 tables and 36 relationships. It is shown in three parts so each stays readable; the single full diagram is [diagrams/erd.png](diagrams/erd.png) (zoom in).
+The database has 23 tables and 39 relationships. It is shown in three parts so each stays readable; the single full diagram is [diagrams/erd.png](diagrams/erd.png) (zoom in).
 
 **People, business and logs**
 
@@ -122,6 +123,8 @@ Each statement row is scored against each unmatched, successful, non-cash income
 
 Pairs below 35 points are dropped. Pairs are chosen best-first so each row and each payment is used once. A pair is matched **automatically only** when the reference is identical, the amount is identical and the dates are at most two days apart. Everything else, including a short-paid amount, waits in the review queue where an owner or accountant approves, rejects or disputes it. A rejected pair is never proposed again. Unmatched statement rows get suggested payments for manual matching.
 
+Bank accounts: a statement uploaded for a specific account is compared only with payments recorded against that account or against no account; a statement with no account is compared with every payment still unmatched.
+
 Duplicates: a statement row repeated inside one file is marked DUPLICATE; a recorded payment identical in amount, day and payer to an earlier one, and not matched to the statement, is flagged for review.
 
 ### 3.7 Money handling
@@ -146,7 +149,7 @@ Landing, sign in, register, forgot and reset password · Dashboard · Transactio
 1 Project setup · 2 Neon and Prisma · 3 Schema and migration · 4 Authentication · 5 Business and team · 6 Dashboard · 7 Payments and transactions · 8 Reconciliation engine · 9 Income and expenses · 10 Customers and suppliers · 11 Invoices · 12 Reports · 13 Audit trail, notifications, password tools · 14 Testing and security · 15 Documentation and handover.
 
 ## 5. Testing
-45 automated tests cover the reconciliation engine, statement parsing, CSV export safety, role permissions, money and form validation, invoice status, and a static check that every business-data query is scoped by `businessId`. Details, and what is **not** tested, are in [TESTING.md](TESTING.md).
+52 automated tests cover the reconciliation engine, statement parsing, CSV export safety, role permissions, money and form validation, invoice status, and a static check that every business-data query is scoped by `businessId`. Details, and what is **not** tested, are in [TESTING.md](TESTING.md).
 
 During development a seeded demo business (Mama Ngozi Provisions) was used to exercise the system: 198 transactions, 12 invoices and an 82-row statement with deliberate exact matches, short payments, changed references, duplicates and unknown credits. The reconciliation engine's behaviour on that data was checked with a sample statement. The demo business and its logins were deleted from the live database on 21 December 2026; the seeder remains in the repository (`src/server/seed/demo.ts`).
 
